@@ -1,48 +1,131 @@
-# Trusted StockFlow assessment — NOT auto-activated without org secrets and review.
-# Students must not control this workflow; dispatch only from SkillRivet assessment repo.
+# Trusted StockFlow assessment — dispatch only from SkillRivet platform with GitHub App credentials.
 name: SkillRivet assess PY-002
 on:
   workflow_dispatch:
     inputs:
-      student_repo:
-        description: "https://github.com/org/repo"
-        required: true
-      commit_sha:
-        description: "40-char commit SHA"
-        required: true
       submission_id:
-        description: "SkillRivet submission UUID"
+        description: SkillRivet submission UUID
         required: true
+        type: string
+      project_id:
+        description: PY-002
+        required: true
+        type: string
+      learning_package_version:
+        description: Learning package version
+        required: true
+        type: string
+      assessment_version:
+        description: Assessment engine version
+        required: true
+        type: string
+      repo_owner:
+        description: Student repository owner
+        required: true
+        type: string
+      repo_name:
+        description: Student repository name
+        required: true
+        type: string
+      commit_sha:
+        description: 40-char commit SHA
+        required: true
+        type: string
 
 permissions:
   contents: read
+  actions: read
+
+concurrency:
+  group: assess-${{ inputs.submission_id }}
+  cancel-in-progress: true
 
 jobs:
+  validate-inputs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      owner: ${{ steps.gate.outputs.owner }}
+      name: ${{ steps.gate.outputs.name }}
+      sha: ${{ steps.gate.outputs.sha }}
+    steps:
+      - id: gate
+        shell: bash
+        env:
+          OWNER: ${{ inputs.repo_owner }}
+          NAME: ${{ inputs.repo_name }}
+          SHA: ${{ inputs.commit_sha }}
+          PID: ${{ inputs.project_id }}
+          SUB: ${{ inputs.submission_id }}
+        run: |
+          set -euo pipefail
+          [[ "$PID" == "PY-002" ]] || exit 1
+          [[ "$SUB" =~ ^[0-9a-fA-F-]{8,80}$ ]] || exit 1
+          [[ "$OWNER" =~ ^[[:alnum:]_.-]+$ ]] || exit 1
+          [[ "$NAME" =~ ^[[:alnum:]_.-]+$ ]] || exit 1
+          [[ "$SHA" =~ ^[0-9a-fA-F]{40}$ ]] || exit 1
+          echo "owner=$OWNER" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "sha=${SHA,,}" >> "$GITHUB_OUTPUT"
+
   assess:
+    needs: validate-inputs
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    container:
+      image: python:3.12-slim-bookworm
+      options: --cpus=2 --memory=4g --pids-limit=256 --security-opt no-new-privileges
     steps:
       - uses: actions/checkout@11bd71901bbe5b1635ce35493f4b42112e07a809
         with:
-          repository: skillrivet/skillrivet-assessment-engine
+          repository: ${{ github.repository }}
           path: engine
       - uses: actions/checkout@11bd71901bbe5b1635ce35493f4b42112e07a809
         with:
-          repository: ${{ inputs.student_repo }}
-          ref: ${{ inputs.commit_sha }}
+          repository: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
+          ref: ${{ needs.validate-inputs.outputs.sha }}
           path: student
-      - uses: actions/setup-python@8e9fef8ad54b4ab1e22b1b9a4d37bfec4506130
-        with:
-          python-version: "3.12"
+          fetch-depth: 1
+      - name: Write submission record
+        shell: bash
+        run: |
+          cat > /tmp/sub.json <<EOF
+          {"submissionId":"${{ inputs.submission_id }}","projectId":"PY-002","learningPackageVersion":"${{ inputs.learning_package_version }}","commitSha":"${{ needs.validate-inputs.outputs.sha }}","githubRepositoryUrl":"https://github.com/${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}"}
+          EOF
       - name: Run trusted suite
         working-directory: engine
         env:
           PYTHONPATH: .
+          SKILLRIVET_STUDENT_ROOT: ${{ github.workspace }}/student
         run: |
-          python -m engine.cli --project-id PY-002 --source-root "${{ github.workspace }}/student" \
-            --provider github-actions --output "${{ runner.temp }}/report.json"
-      - name: Upload report artifact
-        uses: actions/upload-artifact@ea165fc8a85a330e8437441e7231877ceea0b06e
+          python -m engine.cli \
+            --project-id PY-002 \
+            --package-version "${{ inputs.learning_package_version }}" \
+            --source-root "${GITHUB_WORKSPACE}/student" \
+            --provider github-actions \
+            --verification-type github-verified \
+            --submission-json /tmp/sub.json \
+            --output "${RUNNER_TEMP}/report.json"
+      - name: Annotate report metadata
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os
+          p = os.environ["REPORT"]
+          data = json.load(open(p, encoding="utf-8"))
+          data["verificationType"] = "github-verified"
+          data["executionProvider"] = "github-actions"
+          data["workflowRunId"] = os.environ["RUN_ID"]
+          data["studentRepository"] = os.environ["STUDENT_REPO"]
+          data["assessmentVersion"] = os.environ["AV"]
+          json.dump(data, open(p, "w", encoding="utf-8"), indent=2)
+          PY
+        env:
+          REPORT: ${{ runner.temp }}/report.json
+          RUN_ID: ${{ github.run_id }}
+          STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
+          AV: ${{ inputs.assessment_version }}
+      - uses: actions/upload-artifact@ea165fc8a85a330e8437441e7231877ceea0b06e
         with:
           name: assessment-report-${{ inputs.submission_id }}
           path: ${{ runner.temp }}/report.json

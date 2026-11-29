@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="rf-body">
+<div class="rf-layout">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="rf-main">
+        <div class="rf-page-header"><h2>Sales Orders</h2></div>
+        <div class="rf-panel">
+            <table class="rf-table" th:if="${!orders.isEmpty()}">
+                <thead><tr><th>ID</th><th>Customer</th><th>Status</th><th>Line Items</th></tr></thead>
+                <tbody>
+                <tr th:each="order : ${orders}">
+                    <td th:text="${order.id}">1</td>
+                    <td th:text="${order.store != null ? order.store.name : '—'}">Store</td>
+                    <td><span class="rf-badge ok" th:text="${order.status}">OPEN</span></td>
+                    <td th:text="${order.purchaseOrderLineItems != null ? order.purchaseOrderLineItems.size() : 0}">0</td>
+                </tr>
+                </tbody>
+            </table>
+            <p th:if="${orders.isEmpty()}" class="rf-muted">No sales orders.</p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

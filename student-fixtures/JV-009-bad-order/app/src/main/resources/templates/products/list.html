@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="rf-body">
+<div class="rf-layout">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="rf-main">
+        <div class="rf-page-header"><h2>Products</h2></div>
+        <div class="rf-panel">
+            <table class="rf-table" th:if="${!items.isEmpty()}">
+                <thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Qty</th></tr></thead>
+                <tbody>
+                <tr th:each="item : ${items}">
+                    <td th:text="${item.name}">Name</td>
+                    <td th:text="${item.category != null ? item.category.name : '—'}">Cat</td>
+                    <td th:text="${'$' + #numbers.formatDecimal(item.price, 0, 'COMMA', 2, 'POINT')}">$0</td>
+                    <td th:text="${item.quantity}">0</td>
+                </tr>
+                </tbody>
+            </table>
+            <p th:if="${items.isEmpty()}" class="rf-muted">No products in catalog.</p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

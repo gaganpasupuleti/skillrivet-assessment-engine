@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' · RetailFlow'">RetailFlow</title>
+    <link rel="stylesheet" th:href="@{/css/retailflow.css}">
+</head>
+<body>
+<aside th:fragment="sidebar" class="rf-sidebar">
+    <div class="rf-brand">
+        <h1>RetailFlow</h1>
+        <p>Store operations</p>
+    </div>
+    <nav class="rf-nav" aria-label="Main">
+        <a th:href="@{/dashboard}" th:classappend="${pageTitle == 'Dashboard'} ? 'active'">Dashboard</a>
+        <a th:href="@{/products}" th:classappend="${pageTitle == 'Products'} ? 'active'">Products</a>
+        <a th:href="@{/categories}" th:classappend="${pageTitle == 'Categories'} ? 'active'">Categories</a>
+        <a th:href="@{/customers}" th:classappend="${pageTitle == 'Customers'} ? 'active'">Customers</a>
+        <a th:href="@{/suppliers}" th:classappend="${pageTitle == 'Suppliers'} ? 'active'">Suppliers</a>
+        <a th:href="@{/orders}" th:classappend="${pageTitle == 'Sales Orders'} ? 'active'">Sales Orders</a>
+        <a th:href="@{/reports}" th:classappend="${pageTitle == 'Reports'} ? 'active'">Reports</a>
+        <a th:href="@{/settings}" th:classappend="${pageTitle == 'Settings'} ? 'active'">Settings</a>
+        <a th:href="@{/swagger-ui/index.html}" target="_blank" rel="noopener">API Docs</a>
+    </nav>
+    <div style="margin-top: auto; padding: 0 0.5rem;">
+        <div class="rf-muted" style="color: rgba(255,255,255,0.7); margin-bottom: 0.5rem; padding: 0 0.5rem;" sec:authentication="name">user</div>
+        <form th:action="@{/logout}" method="post" style="padding: 0 0.5rem 0.5rem;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <button type="submit" class="rf-btn rf-btn-ghost" style="width:100%;">Sign out</button>
+        </form>
+    </div>
+</aside>
+</body>
+</html>

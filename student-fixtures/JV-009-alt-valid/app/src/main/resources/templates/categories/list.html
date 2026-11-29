@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="rf-body">
+<div class="rf-layout">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="rf-main">
+        <div class="rf-page-header"><h2>Categories</h2></div>
+        <div class="rf-panel">
+            <table class="rf-table" th:if="${!categories.isEmpty()}">
+                <thead><tr><th>Name</th><th>Supplier</th><th>Items</th></tr></thead>
+                <tbody>
+                <tr th:each="cat : ${categories}">
+                    <td th:text="${cat.name}">Name</td>
+                    <td th:text="${cat.supplier}">Supplier</td>
+                    <td th:text="${cat.items != null ? cat.items.size() : 0}">0</td>
+                </tr>
+                </tbody>
+            </table>
+            <p th:if="${categories.isEmpty()}" class="rf-muted">No categories.</p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

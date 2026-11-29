@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="rf-body">
+<div class="rf-layout">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="rf-main">
+        <div class="rf-page-header"><h2>Suppliers</h2></div>
+        <div class="rf-panel" th:each="entry : ${supplierMap}">
+            <h3 th:text="${entry.key}" style="margin-top:0;color:var(--rf-navy);">Supplier</h3>
+            <ul>
+                <li th:each="cat : ${entry.value}" th:text="${cat.name}">Category</li>
+            </ul>
+        </div>
+        <p th:if="${supplierMap.isEmpty()}" class="rf-muted">No suppliers in category data.</p>
+    </main>
+</div>
+</body>
+</html>

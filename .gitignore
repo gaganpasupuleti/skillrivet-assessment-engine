@@ -5,3 +5,5 @@ __pycache__/
 reports/
 sandbox/acquired/
 sandbox/skillrivet-src-*/
+# Nested fixture .git dirs are factory-local only (see build_student_fixtures.py)
+student-fixtures/**/.git/

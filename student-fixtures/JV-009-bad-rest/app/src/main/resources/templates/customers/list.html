@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="rf-body">
+<div class="rf-layout">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="rf-main">
+        <div class="rf-page-header"><h2>Customers</h2></div>
+        <p class="rf-muted">Retail customer accounts (mapped from store partners in the domain model).</p>
+        <div class="rf-panel">
+            <table class="rf-table" th:if="${!stores.isEmpty()}">
+                <thead><tr><th>Name</th><th>Location</th><th>Contact</th><th>Type</th></tr></thead>
+                <tbody>
+                <tr th:each="store : ${stores}">
+                    <td th:text="${store.name}">Name</td>
+                    <td th:text="${store.location}">Location</td>
+                    <td th:text="${store.contactInformation}">Contact</td>
+                    <td th:text="${store.storeType}">Type</td>
+                </tr>
+                </tbody>
+            </table>
+            <p th:if="${stores.isEmpty()}" class="rf-muted">No customer records.</p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

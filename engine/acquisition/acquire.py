@@ -119,7 +119,8 @@ def acquire_submission_source(
         return {"ok": False, "errors": ["Invalid commit SHA"]}
 
     student_map = _load_map()
-    entry = student_map.get(url)
+    sha_key = f"{url}#{commit_sha.lower()}"
+    entry = student_map.get(sha_key) or student_map.get(url)
     if entry:
         if entry.get("projectId") != project_id:
             return {"ok": False, "errors": ["Fixture projectId mismatch"]}

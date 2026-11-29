@@ -5,8 +5,19 @@
     "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-good",
     "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-good",
     "factoryRoot": ".",
-    "commitSha": "519036ea957c4e36791abe337c6ba87c7fa8d91e",
-    "variant": "correct"
+    "commitSha": "cb7d93ed8e93f6e8978a643dbecfa1d2a616095f",
+    "variant": "correct",
+    "expectedOutcome": "pass"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-good#cb7d93ed8e93f6e8978a643dbecfa1d2a616095f": {
+    "fixtureKey": "PY-002-good",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-good",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-good",
+    "factoryRoot": ".",
+    "commitSha": "cb7d93ed8e93f6e8978a643dbecfa1d2a616095f",
+    "variant": "correct",
+    "expectedOutcome": "pass"
   },
   "https://github.com/skillrivet-fixtures/stockflow-bad-inventory": {
     "fixtureKey": "PY-002-bad-inventory",
@@ -14,8 +25,109 @@
     "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-bad-inventory",
     "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-bad-inventory",
     "factoryRoot": ".",
-    "commitSha": "81cc8184f9f1c00af5955e3412dfd497817aaecd",
-    "variant": "defect-inventory"
+    "commitSha": "475efb7ba8acaef6cd0b886353132647a42cc345",
+    "variant": "defect-inventory",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-bad-inventory#475efb7ba8acaef6cd0b886353132647a42cc345": {
+    "fixtureKey": "PY-002-bad-inventory",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-bad-inventory",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-bad-inventory",
+    "factoryRoot": ".",
+    "commitSha": "475efb7ba8acaef6cd0b886353132647a42cc345",
+    "variant": "defect-inventory",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-bad-auth": {
+    "fixtureKey": "PY-002-bad-auth",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-bad-auth",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-bad-auth",
+    "factoryRoot": ".",
+    "commitSha": "7538d2f4be4bcda32d645ffa8f24afaf54de61af",
+    "variant": "defect-auth",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-bad-auth#7538d2f4be4bcda32d645ffa8f24afaf54de61af": {
+    "fixtureKey": "PY-002-bad-auth",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-bad-auth",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-bad-auth",
+    "factoryRoot": ".",
+    "commitSha": "7538d2f4be4bcda32d645ffa8f24afaf54de61af",
+    "variant": "defect-auth",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-missing-file": {
+    "fixtureKey": "PY-002-missing-file",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-missing-file",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-missing-file",
+    "factoryRoot": ".",
+    "commitSha": "45c4ae3fb2278297e55d6842f4ec5bb9192a5c75",
+    "variant": "defect-missing-file",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-missing-file#45c4ae3fb2278297e55d6842f4ec5bb9192a5c75": {
+    "fixtureKey": "PY-002-missing-file",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-missing-file",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-missing-file",
+    "factoryRoot": ".",
+    "commitSha": "45c4ae3fb2278297e55d6842f4ec5bb9192a5c75",
+    "variant": "defect-missing-file",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-alt-valid": {
+    "fixtureKey": "PY-002-alt-valid",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-alt-valid",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-alt-valid",
+    "factoryRoot": ".",
+    "commitSha": "65f9db0425972d35586e97552b3614a0e574b3e7",
+    "variant": "alt-valid",
+    "expectedOutcome": "pass"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-alt-valid#65f9db0425972d35586e97552b3614a0e574b3e7": {
+    "fixtureKey": "PY-002-alt-valid",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-alt-valid",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-alt-valid",
+    "factoryRoot": ".",
+    "commitSha": "65f9db0425972d35586e97552b3614a0e574b3e7",
+    "variant": "alt-valid",
+    "expectedOutcome": "pass"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-corrected": {
+    "fixtureKey": "PY-002-corrected-good",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-corrected",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-corrected",
+    "factoryRoot": ".",
+    "commitSha": "0ad7d303528b5f27bcb7a1b5036ec654cb2bfc9b",
+    "variant": "corrected-good",
+    "expectedOutcome": "pass"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-corrected#2c22d6a8be57fc853c09e5e9d1f32bf1e9de5fb7": {
+    "fixtureKey": "PY-002-corrected-bad",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-corrected",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-corrected",
+    "factoryRoot": ".",
+    "commitSha": "2c22d6a8be57fc853c09e5e9d1f32bf1e9de5fb7",
+    "variant": "corrected-bad",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/stockflow-corrected#0ad7d303528b5f27bcb7a1b5036ec654cb2bfc9b": {
+    "fixtureKey": "PY-002-corrected-good",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-corrected",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-corrected",
+    "factoryRoot": ".",
+    "commitSha": "0ad7d303528b5f27bcb7a1b5036ec654cb2bfc9b",
+    "variant": "corrected-good",
+    "expectedOutcome": "pass"
   },
   "https://github.com/skillrivet-fixtures/retailflow-good": {
     "fixtureKey": "JV-009-good",
@@ -23,7 +135,148 @@
     "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-good",
     "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-good",
     "factoryRoot": ".",
-    "commitSha": "5ef1b7f6656efe72b97463a6f66ceb79c311b59b",
-    "variant": "correct"
+    "commitSha": "051b074a80aed088cc326ab80419ac7d813383db",
+    "variant": "correct",
+    "expectedOutcome": "pass"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-good#051b074a80aed088cc326ab80419ac7d813383db": {
+    "fixtureKey": "JV-009-good",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-good",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-good",
+    "factoryRoot": ".",
+    "commitSha": "051b074a80aed088cc326ab80419ac7d813383db",
+    "variant": "correct",
+    "expectedOutcome": "pass"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-bad-order": {
+    "fixtureKey": "JV-009-bad-order",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-bad-order",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-bad-order",
+    "factoryRoot": ".",
+    "commitSha": "874684bdced98822465124956c0d24858c9703b0",
+    "variant": "defect-order",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-bad-order#874684bdced98822465124956c0d24858c9703b0": {
+    "fixtureKey": "JV-009-bad-order",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-bad-order",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-bad-order",
+    "factoryRoot": ".",
+    "commitSha": "874684bdced98822465124956c0d24858c9703b0",
+    "variant": "defect-order",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-bad-rest": {
+    "fixtureKey": "JV-009-bad-rest",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-bad-rest",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-bad-rest",
+    "factoryRoot": ".",
+    "commitSha": "91a759ded25814d4788ebba2be31ba52920561e9",
+    "variant": "defect-rest",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-bad-rest#91a759ded25814d4788ebba2be31ba52920561e9": {
+    "fixtureKey": "JV-009-bad-rest",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-bad-rest",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-bad-rest",
+    "factoryRoot": ".",
+    "commitSha": "91a759ded25814d4788ebba2be31ba52920561e9",
+    "variant": "defect-rest",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-bad-auth": {
+    "fixtureKey": "JV-009-bad-auth",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-bad-auth",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-bad-auth",
+    "factoryRoot": ".",
+    "commitSha": "0d5544b14f827b9fe68dffe8ec65bcdcb8e94319",
+    "variant": "defect-auth",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-bad-auth#0d5544b14f827b9fe68dffe8ec65bcdcb8e94319": {
+    "fixtureKey": "JV-009-bad-auth",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-bad-auth",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-bad-auth",
+    "factoryRoot": ".",
+    "commitSha": "0d5544b14f827b9fe68dffe8ec65bcdcb8e94319",
+    "variant": "defect-auth",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-compile-fail": {
+    "fixtureKey": "JV-009-compile-fail",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-compile-fail",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-compile-fail",
+    "factoryRoot": ".",
+    "commitSha": "8002e9376c086bc7832c06e2a238e7a8be989533",
+    "variant": "defect-compile",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-compile-fail#8002e9376c086bc7832c06e2a238e7a8be989533": {
+    "fixtureKey": "JV-009-compile-fail",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-compile-fail",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-compile-fail",
+    "factoryRoot": ".",
+    "commitSha": "8002e9376c086bc7832c06e2a238e7a8be989533",
+    "variant": "defect-compile",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-alt-valid": {
+    "fixtureKey": "JV-009-alt-valid",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-alt-valid",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-alt-valid",
+    "factoryRoot": ".",
+    "commitSha": "3b4d20cda3fe3d169447d8f29e2fe86c80dfd86f",
+    "variant": "alt-valid",
+    "expectedOutcome": "pass"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-alt-valid#3b4d20cda3fe3d169447d8f29e2fe86c80dfd86f": {
+    "fixtureKey": "JV-009-alt-valid",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-alt-valid",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-alt-valid",
+    "factoryRoot": ".",
+    "commitSha": "3b4d20cda3fe3d169447d8f29e2fe86c80dfd86f",
+    "variant": "alt-valid",
+    "expectedOutcome": "pass"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-corrected": {
+    "fixtureKey": "JV-009-corrected-good",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-corrected",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-corrected",
+    "factoryRoot": ".",
+    "commitSha": "082395c828baa59489ce2bc54d391bc65aaa10db",
+    "variant": "corrected-good",
+    "expectedOutcome": "pass"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-corrected#fd885ecac44132dd59e012f63dd7b3bb61158dbc": {
+    "fixtureKey": "JV-009-corrected-bad",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-corrected",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-corrected",
+    "factoryRoot": ".",
+    "commitSha": "fd885ecac44132dd59e012f63dd7b3bb61158dbc",
+    "variant": "corrected-bad",
+    "expectedOutcome": "fail"
+  },
+  "https://github.com/skillrivet-fixtures/retailflow-corrected#082395c828baa59489ce2bc54d391bc65aaa10db": {
+    "fixtureKey": "JV-009-corrected-good",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-corrected",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-corrected",
+    "factoryRoot": ".",
+    "commitSha": "082395c828baa59489ce2bc54d391bc65aaa10db",
+    "variant": "corrected-good",
+    "expectedOutcome": "pass"
   }
 }
