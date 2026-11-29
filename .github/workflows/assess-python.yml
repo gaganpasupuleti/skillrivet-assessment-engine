@@ -86,6 +86,7 @@ jobs:
           ref: ${{ needs.validate-inputs.outputs.sha }}
           path: student
           fetch-depth: 1
+          token: ${{ secrets.SKILLRIVET_STUDENT_REPO_READ_TOKEN }}
       - name: Write submission record
         shell: bash
         run: |

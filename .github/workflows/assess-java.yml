@@ -48,9 +48,11 @@ jobs:
           NAME: ${{ inputs.repo_name }}
           SHA: ${{ inputs.commit_sha }}
           PID: ${{ inputs.project_id }}
+          SUB: ${{ inputs.submission_id }}
         run: |
           set -euo pipefail
           [[ "$PID" == "JV-009" ]] || exit 1
+          [[ "$SUB" =~ ^[0-9a-fA-F-]{8,80}$ ]] || exit 1
           [[ "$OWNER" =~ ^[[:alnum:]_.-]+$ ]] || exit 1
           [[ "$NAME" =~ ^[[:alnum:]_.-]+$ ]] || exit 1
           [[ "$SHA" =~ ^[0-9a-fA-F]{40}$ ]] || exit 1
@@ -76,6 +78,7 @@ jobs:
           ref: ${{ needs.validate-inputs.outputs.sha }}
           path: student
           fetch-depth: 1
+          token: ${{ secrets.SKILLRIVET_STUDENT_REPO_READ_TOKEN }}
       - uses: actions/setup-python@8e9fef8ad54b4ab1e22b1b9a4d37bfec4506130
         with:
           python-version: "3.12"
