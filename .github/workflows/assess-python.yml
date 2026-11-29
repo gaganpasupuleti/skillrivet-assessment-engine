@@ -106,7 +106,7 @@ jobs:
           PYTHONPATH: .
           SKILLRIVET_STUDENT_ROOT: ${{ github.workspace }}/student
         run: |
-          python -m engine.cli \
+          python3 -m engine.cli \
             --project-id PY-002 \
             --package-version "${{ inputs.learning_package_version }}" \
             --source-root "${GITHUB_WORKSPACE}/student" \
@@ -117,7 +117,7 @@ jobs:
       - name: Annotate report metadata
         shell: bash
         run: |
-          python - <<'PY'
+          python3 - <<'PY'
           import json, os
           p = os.environ["REPORT"]
           data = json.load(open(p, encoding="utf-8"))
