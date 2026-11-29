@@ -6,6 +6,7 @@ import io
 import json
 import os
 import time
+from datetime import datetime
 import zipfile
 from pathlib import Path
 
@@ -79,6 +80,7 @@ def dispatch_assessment(submission: dict) -> dict:
         "commit_sha": submission["commitSha"].lower(),
     }
 
+    dispatched_at = time.time()
     try:
         _inflight_dispatches += 1
         dispatch_workflow(
@@ -94,14 +96,23 @@ def dispatch_assessment(submission: dict) -> dict:
     finally:
         _inflight_dispatches = max(0, _inflight_dispatches - 1)
 
-    # GitHub creates the run asynchronously — locate by submission_id input in recent runs
+    # GitHub creates the run asynchronously — prefer runs started after this dispatch.
     deadline = time.time() + 90
     run_id = None
     while time.time() < deadline:
         runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo)
         for run in runs:
-            if run.get("name", "").find(submission["projectId"]) < 0:
+            name = run.get("name", "")
+            if submission["projectId"] not in name:
                 continue
+            created = run.get("created_at") or ""
+            try:
+                if created.endswith("Z"):
+                    created = created.replace("Z", "+00:00")
+                if datetime.fromisoformat(created).timestamp() < dispatched_at - 5:
+                    continue
+            except (TypeError, ValueError):
+                pass
             run_id = run.get("id")
             break
         if run_id:

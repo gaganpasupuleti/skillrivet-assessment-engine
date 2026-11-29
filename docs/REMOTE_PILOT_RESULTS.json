@@ -1,0 +1,62 @@
+﻿[
+  {
+    "fixtureKey": "PY-002-good",
+    "expectedOutcome": "pass",
+    "commitSha": "b04c5d84c53f8abedf0318daf019f0b097651c99",
+    "workflowRunId": "46263164497",
+    "workflowConclusion": "success",
+    "durationSec": 35,
+    "pilotMatch": true,
+    "url": "https://github.com/gaganpasupuleti/skillrivet-assessment-engine/actions/runs/46263164497"
+  },
+  {
+    "fixtureKey": "PY-002-bad-inventory",
+    "expectedOutcome": "fail",
+    "commitSha": "b9f82f873b39c570855f281af97651cb68bc9baa",
+    "workflowRunId": "46263222148",
+    "workflowConclusion": "failure",
+    "durationSec": 31,
+    "pilotMatch": true,
+    "url": "https://github.com/gaganpasupuleti/skillrivet-assessment-engine/actions/runs/46263222148"
+  },
+  {
+    "fixtureKey": "JV-009-good",
+    "expectedOutcome": "pass",
+    "commitSha": "1d837d323498728113d5c7044a427ec1d9d02fd9",
+    "workflowRunId": "46263996835",
+    "workflowConclusion": "success",
+    "durationSec": 87,
+    "pilotMatch": true,
+    "url": "https://github.com/gaganpasupuleti/skillrivet-assessment-engine/actions/runs/46263996835"
+  },
+  {
+    "fixtureKey": "JV-009-bad-order",
+    "expectedOutcome": "fail",
+    "commitSha": "9823fa6fa1f7f93e90f0c20a1d84ab60cdc77010",
+    "workflowRunId": "46264130005",
+    "workflowConclusion": "failure",
+    "durationSec": 33,
+    "pilotMatch": true,
+    "url": "https://github.com/gaganpasupuleti/skillrivet-assessment-engine/actions/runs/46264130005"
+  },
+  {
+    "fixtureKey": "PY-002-corrected-good",
+    "expectedOutcome": "pass",
+    "commitSha": "ab424e5d67903ce52934cae69fd8e98d32bba8de",
+    "workflowRunId": "46263382300",
+    "workflowConclusion": "success",
+    "durationSec": 38,
+    "pilotMatch": true,
+    "url": "https://github.com/gaganpasupuleti/skillrivet-assessment-engine/actions/runs/46263382300"
+  },
+  {
+    "fixtureKey": "JV-009-corrected-good",
+    "expectedOutcome": "pass",
+    "commitSha": "9ccecbfbc725b12a7369a06fa188ff50ebfe3ff4",
+    "workflowRunId": "46264233407",
+    "workflowConclusion": "success",
+    "durationSec": 63,
+    "pilotMatch": true,
+    "url": "https://github.com/gaganpasupuleti/skillrivet-assessment-engine/actions/runs/46264233407"
+  }
+]
