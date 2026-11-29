@@ -68,51 +68,31 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "sha=${SHA,,}" >> "$GITHUB_OUTPUT"
 
-  student-token:
+  assess:
     needs: validate-inputs
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      token: ${{ steps.app-token.outputs.token }}
+    timeout-minutes: 45
     steps:
       - uses: actions/create-github-app-token@af35edadc00be37caa72ed9f3e6d5f7801bfdf09
         id: app-token
-        continue-on-error: true
         with:
           app-id: ${{ secrets.SKILLRIVET_GITHUB_APP_ID }}
           private-key: ${{ secrets.SKILLRIVET_GITHUB_APP_PRIVATE_KEY }}
           owner: ${{ needs.validate-inputs.outputs.owner }}
-      - if: steps.app-token.outputs.token == ''
-        run: echo "No App token — assess job will fall back to SKILLRIVET_STUDENT_REPO_READ_TOKEN until App secrets are set."
-
-  assess:
-    needs: [validate-inputs, student-token]
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    container:
-      image: python:3.12-slim-bookworm
-      options: --cpus=2 --memory=4g --pids-limit=256 --security-opt no-new-privileges
-    steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: ${{ github.repository }}
           path: engine
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        if: ${{ needs.student-token.outputs.token != '' }}
         with:
           repository: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           ref: ${{ needs.validate-inputs.outputs.sha }}
           path: student
           fetch-depth: 1
-          token: ${{ needs.student-token.outputs.token }}
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        if: ${{ needs.student-token.outputs.token == '' }}
+          token: ${{ steps.app-token.outputs.token }}
+      - uses: actions/setup-python@3fa290a7ed7193deee3a8c2662e34047647ad9e
         with:
-          repository: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
-          ref: ${{ needs.validate-inputs.outputs.sha }}
-          path: student
-          fetch-depth: 1
-          token: ${{ secrets.SKILLRIVET_STUDENT_REPO_READ_TOKEN }}
+          python-version: "3.12"
       - name: Write submission record
         shell: bash
         run: |

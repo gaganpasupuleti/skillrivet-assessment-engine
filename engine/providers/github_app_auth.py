@@ -16,7 +16,28 @@ API = "https://api.github.com"
 
 
 def _read_private_key() -> str:
+    import base64
+
+    b64 = os.environ.get("SKILLRIVET_GITHUB_APP_PRIVATE_KEY_B64", "").strip()
+    if b64:
+        try:
+            return base64.b64decode(b64).decode("utf-8")
+        except Exception:
+            return ""
     pem = os.environ.get("SKILLRIVET_GITHUB_APP_PRIVATE_KEY", "").strip()
+    if pem:
+        if "BEGIN" in pem and "\n" not in pem and "\\n" in pem:
+            return pem.replace("\\n", "\n")
+        if pem.startswith("base64:"):
+            try:
+                return base64.b64decode(pem[7:]).decode("utf-8")
+            except Exception:
+                return ""
+        if "BEGIN" in pem and len(pem) > 200:
+            return pem.replace("\\n", "\n")
+        # Railway / Windows CLI often truncates multiline PEM — ignore short broken values.
+        if "BEGIN" in pem and len(pem) < 200:
+            pem = ""
     if pem:
         return pem.replace("\\n", "\n")
     path = os.environ.get("SKILLRIVET_GITHUB_APP_PRIVATE_KEY_PATH", "").strip()
