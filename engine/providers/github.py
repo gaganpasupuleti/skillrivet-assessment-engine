@@ -80,6 +80,9 @@ def dispatch_assessment(submission: dict) -> dict:
         "commit_sha": submission["commitSha"].lower(),
     }
 
+    before_runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo)
+    max_run_id = max((int(r.get("id") or 0) for r in before_runs), default=0)
+    submission_id = submission["submissionId"]
     dispatched_at = time.time()
     try:
         _inflight_dispatches += 1
@@ -96,24 +99,31 @@ def dispatch_assessment(submission: dict) -> dict:
     finally:
         _inflight_dispatches = max(0, _inflight_dispatches - 1)
 
-    # GitHub creates the run asynchronously — prefer runs started after this dispatch.
+    # GitHub creates the run asynchronously — correlate by new run id or artifact name.
     deadline = time.time() + 90
     run_id = None
+    artifact_prefix = f"assessment-report-{submission_id}"
     while time.time() < deadline:
-        runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo)
+        runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo, per_page=20)
         for run in runs:
+            rid = int(run.get("id") or 0)
+            if rid <= max_run_id:
+                continue
             name = run.get("name", "")
             if submission["projectId"] not in name:
                 continue
-            created = run.get("created_at") or ""
-            try:
-                if created.endswith("Z"):
-                    created = created.replace("Z", "+00:00")
-                if datetime.fromisoformat(created).timestamp() < dispatched_at - 5:
-                    continue
-            except (TypeError, ValueError):
-                pass
-            run_id = run.get("id")
+            if run.get("status") == "completed":
+                try:
+                    arts = list_run_artifacts(
+                        token=token, engine_owner=eng_owner, engine_repo=eng_repo, run_id=rid
+                    )
+                    if any(artifact_prefix in (a.get("name") or "") for a in arts):
+                        run_id = rid
+                        break
+                except RuntimeError:
+                    pass
+                continue
+            run_id = rid
             break
         if run_id:
             break
@@ -183,9 +193,6 @@ def fetch_assessment_report(*, workflow_run_id: str, submission_id: str) -> dict
         return poll
     if poll.get("status") != "completed":
         return {"ok": False, "pending": True, "poll": poll}
-    if poll.get("conclusion") != "success":
-        return {"ok": False, "errors": [f"Workflow conclusion: {poll.get('conclusion')}"], "poll": poll}
-
     artifacts = list_run_artifacts(token=token, engine_owner=eng_owner, engine_repo=eng_repo, run_id=int(workflow_run_id))
     target = next((a for a in artifacts if f"assessment-report-{submission_id}" in a.get("name", "")), None)
     if not target:
@@ -197,7 +204,10 @@ def fetch_assessment_report(*, workflow_run_id: str, submission_id: str) -> dict
     report = _extract_report_from_artifact(blob, submission_id)
     if not report:
         return {"ok": False, "errors": ["Could not parse assessment report from artifact"]}
-    return {"ok": True, "report": report, "poll": poll, "artifactId": target.get("id")}
+    out = {"ok": True, "report": report, "poll": poll, "artifactId": target.get("id")}
+    if poll.get("conclusion") != "success":
+        out["workflowFailed"] = True
+    return out
 
 
 def ingest_remote_report(

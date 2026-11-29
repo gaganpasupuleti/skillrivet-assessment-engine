@@ -49,6 +49,9 @@ def validate_remote_report(
         errors.append("workflowRunId required for github-verified")
     if not isinstance(report.get("results"), list):
         errors.append("results missing")
+    overall = (report.get("summary") or {}).get("overallVerificationStatus")
+    if overall != "passed":
+        errors.append("github-verified requires overallVerificationStatus passed")
     blob = str(report)
     if len(blob) > 900_000:
         errors.append("report too large")

@@ -31,6 +31,22 @@ def test_valid_remote_report():
     )
 
 
+def test_reject_failed_overall():
+    bad = _base_report()
+    bad["summary"] = {"overallVerificationStatus": "failed"}
+    errs = validate_remote_report(
+        bad,
+        submission_id="sub-1",
+        project_id="PY-002",
+        package_version="1.0.0",
+        submitted_commit_sha="a" * 40,
+        student_repo_full_name="skillrivet-fixtures/stockflow-good",
+        workflow_run_id="999",
+        expected_assessment_version="1.0.0",
+    )
+    assert any("overallVerificationStatus" in e for e in errs)
+
+
 def test_reject_sha_mismatch():
     bad = _base_report()
     bad["submittedCommitSha"] = "b" * 40

@@ -68,8 +68,22 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "sha=${SHA,,}" >> "$GITHUB_OUTPUT"
 
-  assess:
+  student-token:
     needs: validate-inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      token: ${{ steps.app-token.outputs.token }}
+    steps:
+      - uses: actions/create-github-app-token@af35edadc00be37caa72ed9f3e6d5f7801bfdf09
+        id: app-token
+        with:
+          app-id: ${{ secrets.SKILLRIVET_GITHUB_APP_ID }}
+          private-key: ${{ secrets.SKILLRIVET_GITHUB_APP_PRIVATE_KEY }}
+          owner: ${{ needs.validate-inputs.outputs.owner }}
+
+  assess:
+    needs: [validate-inputs, student-token]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container:
@@ -86,7 +100,7 @@ jobs:
           ref: ${{ needs.validate-inputs.outputs.sha }}
           path: student
           fetch-depth: 1
-          token: ${{ secrets.SKILLRIVET_STUDENT_REPO_READ_TOKEN }}
+          token: ${{ needs.student-token.outputs.token }}
       - name: Write submission record
         shell: bash
         run: |
