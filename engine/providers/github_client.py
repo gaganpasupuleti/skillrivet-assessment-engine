@@ -73,7 +73,21 @@ def list_run_artifacts(*, token: str, engine_owner: str, engine_repo: str, run_i
 
 
 def fetch_bytes(url: str, token: str) -> bytes:
-    headers = {"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT}
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    """Download artifact zip; strip auth on redirect (CDN signed URL rejects Bearer)."""
+
+    class _ArtifactRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return urllib.request.Request(newurl, headers={"User-Agent": USER_AGENT})
+
+    opener = urllib.request.build_opener(_ArtifactRedirect)
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": USER_AGENT,
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    with opener.open(req, timeout=120) as resp:
         return resp.read()
