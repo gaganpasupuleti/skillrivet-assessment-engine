@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 reports/
 sandbox/acquired/
+sandbox/skillrivet-src-*/
