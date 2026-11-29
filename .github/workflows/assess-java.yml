@@ -88,6 +88,12 @@ jobs:
           cat > /tmp/sub.json <<EOF
           {"submissionId":"${{ inputs.submission_id }}","projectId":"JV-009","learningPackageVersion":"${{ inputs.learning_package_version }}","commitSha":"${{ needs.validate-inputs.outputs.sha }}","githubRepositoryUrl":"https://github.com/${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}"}
           EOF
+      - name: Prepare student Maven wrapper
+        shell: bash
+        run: |
+          if [ -f "${GITHUB_WORKSPACE}/student/app/mvnw" ]; then
+            chmod +x "${GITHUB_WORKSPACE}/student/app/mvnw"
+          fi
       - name: Run trusted suite
         working-directory: engine
         env:
