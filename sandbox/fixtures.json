@@ -1,0 +1,20 @@
+{
+  "reference-py002-good": {
+    "projectId": "PY-002",
+    "factoryRoot": "..",
+    "sourceRoot": "Python/skillrivet-python-projects/PY-002-inventory-management",
+    "description": "Refurbished StockFlow working copy (trusted reference)"
+  },
+  "reference-jv009-good": {
+    "projectId": "JV-009",
+    "factoryRoot": "..",
+    "sourceRoot": "Java/skillrivet-java-projects/JV-009-store-management",
+    "description": "Refurbished RetailFlow working copy (trusted reference)"
+  },
+  "defect-py002-simulated": {
+    "projectId": "PY-002",
+    "sourceRoot": "Python/skillrivet-python-projects/PY-002-inventory-management",
+    "simulateCheckFailure": "ASSESS-PY002-REGRESSION",
+    "description": "Reference tree with simulated regression failure (env SKILLRIVET_ASSESS_SIMULATE)"
+  }
+}

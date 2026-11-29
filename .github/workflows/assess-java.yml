@@ -1,0 +1,47 @@
+name: SkillRivet assess JV-009
+on:
+  workflow_dispatch:
+    inputs:
+      student_repo:
+        description: "https://github.com/org/repo"
+        required: true
+      commit_sha:
+        description: "40-char commit SHA"
+        required: true
+      submission_id:
+        description: "SkillRivet submission UUID"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1635ce35493f4b42112e07a809
+        with:
+          repository: skillrivet/skillrivet-assessment-engine
+          path: engine
+      - uses: actions/checkout@11bd71901bbe5b1635ce35493f4b42112e07a809
+        with:
+          repository: ${{ inputs.student_repo }}
+          ref: ${{ inputs.commit_sha }}
+          path: student
+      - uses: actions/setup-java@91f2bdcc5f6296ffe6b6f17d821be7b06f04a32f
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Run trusted suite
+        working-directory: engine
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m engine.cli --project-id JV-009 --source-root "${{ github.workspace }}/student/app/.." \
+            --provider github-actions --output "${{ runner.temp }}/report.json"
+      - uses: actions/upload-artifact@ea165fc8a85a330e8437441e7231877ceea0b06e
+        with:
+          name: assessment-report-${{ inputs.submission_id }}
+          path: ${{ runner.temp }}/report.json
+          retention-days: 14

@@ -1,0 +1,49 @@
+# Trusted StockFlow assessment — NOT auto-activated without org secrets and review.
+# Students must not control this workflow; dispatch only from SkillRivet assessment repo.
+name: SkillRivet assess PY-002
+on:
+  workflow_dispatch:
+    inputs:
+      student_repo:
+        description: "https://github.com/org/repo"
+        required: true
+      commit_sha:
+        description: "40-char commit SHA"
+        required: true
+      submission_id:
+        description: "SkillRivet submission UUID"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1635ce35493f4b42112e07a809
+        with:
+          repository: skillrivet/skillrivet-assessment-engine
+          path: engine
+      - uses: actions/checkout@11bd71901bbe5b1635ce35493f4b42112e07a809
+        with:
+          repository: ${{ inputs.student_repo }}
+          ref: ${{ inputs.commit_sha }}
+          path: student
+      - uses: actions/setup-python@8e9fef8ad54b4ab1e22b1b9a4d37bfec4506130
+        with:
+          python-version: "3.12"
+      - name: Run trusted suite
+        working-directory: engine
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m engine.cli --project-id PY-002 --source-root "${{ github.workspace }}/student" \
+            --provider github-actions --output "${{ runner.temp }}/report.json"
+      - name: Upload report artifact
+        uses: actions/upload-artifact@ea165fc8a85a330e8437441e7231877ceea0b06e
+        with:
+          name: assessment-report-${{ inputs.submission_id }}
+          path: ${{ runner.temp }}/report.json
+          retention-days: 14

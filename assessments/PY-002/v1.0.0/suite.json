@@ -1,0 +1,63 @@
+{
+  "assessmentVersion": "1.0.0",
+  "projectId": "PY-002",
+  "referenceApplicationCommit": "fc744c31bf447fcc709df551952322e198d2b357",
+  "checks": [
+    {
+      "checkId": "ASSESS-PY002-SETUP",
+      "mandatory": true,
+      "category": "dependencies",
+      "description": "Editable application install",
+      "expectedBehavior": "pip install -e app succeeds",
+      "procedure": "pip-editable",
+      "timeoutSeconds": 600,
+      "repairIds": ["REP-GLOBAL-002", "REP-PY002-001"]
+    },
+    {
+      "checkId": "ASSESS-PY002-IMPORT",
+      "mandatory": true,
+      "category": "compilation",
+      "description": "Application factory import",
+      "expectedBehavior": "create_app() loads",
+      "procedure": "import-factory",
+      "prerequisiteCheckIds": ["ASSESS-PY002-SETUP"],
+      "timeoutSeconds": 120,
+      "repairIds": ["REP-PY002-002"]
+    },
+    {
+      "checkId": "ASSESS-PY002-AUTH",
+      "mandatory": true,
+      "category": "authentication",
+      "description": "Authentication and session behavior",
+      "expectedBehavior": "Auth/session tests pass in pytest suite",
+      "procedure": "pytest",
+      "pytestPath": "app/tests/test_integrations.py",
+      "prerequisiteCheckIds": ["ASSESS-PY002-IMPORT"],
+      "timeoutSeconds": 900,
+      "repairIds": ["REP-PY002-003"]
+    },
+    {
+      "checkId": "ASSESS-PY002-INVENTORY",
+      "mandatory": true,
+      "category": "functional-behavior",
+      "description": "Inventory transactions and validation rules",
+      "expectedBehavior": "Business rule tests pass",
+      "procedure": "pytest",
+      "pytestPath": "tests/test_business_rules.py",
+      "prerequisiteCheckIds": ["ASSESS-PY002-IMPORT"],
+      "timeoutSeconds": 900,
+      "repairIds": ["REP-PY002-004"]
+    },
+    {
+      "checkId": "ASSESS-PY002-REGRESSION",
+      "mandatory": true,
+      "category": "functional-behavior",
+      "description": "Full pytest regression suite",
+      "expectedBehavior": "All StockFlow tests pass",
+      "procedure": "pytest",
+      "prerequisiteCheckIds": ["ASSESS-PY002-IMPORT"],
+      "timeoutSeconds": 1200,
+      "repairIds": ["REP-PY002-005"]
+    }
+  ]
+}

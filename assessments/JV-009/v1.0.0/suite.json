@@ -1,0 +1,30 @@
+{
+  "assessmentVersion": "1.0.0",
+  "projectId": "JV-009",
+  "referenceApplicationCommit": "1ce549bb564a9ec197df934efd76f7f08ea02022",
+  "checks": [
+    {
+      "checkId": "ASSESS-JV009-COMPILE",
+      "mandatory": true,
+      "category": "compilation",
+      "description": "Java compilation",
+      "expectedBehavior": "mvn test-compile succeeds",
+      "procedure": "maven-compile",
+      "cwd": "app",
+      "timeoutSeconds": 600,
+      "repairIds": ["REP-JV009-001"]
+    },
+    {
+      "checkId": "ASSESS-JV009-TEST",
+      "mandatory": true,
+      "category": "functional-behavior",
+      "description": "JUnit integration and workflow tests",
+      "expectedBehavior": "mvn test passes (auth, orders, inventory)",
+      "procedure": "maven-test",
+      "cwd": "app",
+      "prerequisiteCheckIds": ["ASSESS-JV009-COMPILE"],
+      "timeoutSeconds": 1200,
+      "repairIds": ["REP-JV009-002"]
+    }
+  ]
+}
