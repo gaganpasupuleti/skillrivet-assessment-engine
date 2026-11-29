@@ -90,9 +90,7 @@ jobs:
           path: student
           fetch-depth: 1
           token: ${{ steps.app-token.outputs.token }}
-      - uses: actions/setup-python@21198c8a12d7650e5f36d5f329dc2da935179959
-        with:
-          python-version: "3.12"
+      - run: python3 --version
       - name: Write submission record
         shell: bash
         run: |
