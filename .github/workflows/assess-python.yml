@@ -77,10 +77,13 @@ jobs:
     steps:
       - uses: actions/create-github-app-token@af35edadc00be37caa72ed9f3e6d5f7801bfdf09
         id: app-token
+        continue-on-error: true
         with:
           app-id: ${{ secrets.SKILLRIVET_GITHUB_APP_ID }}
           private-key: ${{ secrets.SKILLRIVET_GITHUB_APP_PRIVATE_KEY }}
           owner: ${{ needs.validate-inputs.outputs.owner }}
+      - if: steps.app-token.outputs.token == ''
+        run: echo "No App token — assess job will fall back to SKILLRIVET_STUDENT_REPO_READ_TOKEN until App secrets are set."
 
   assess:
     needs: [validate-inputs, student-token]
@@ -95,12 +98,21 @@ jobs:
           repository: ${{ github.repository }}
           path: engine
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: ${{ needs.student-token.outputs.token != '' }}
         with:
           repository: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           ref: ${{ needs.validate-inputs.outputs.sha }}
           path: student
           fetch-depth: 1
           token: ${{ needs.student-token.outputs.token }}
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: ${{ needs.student-token.outputs.token == '' }}
+        with:
+          repository: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
+          ref: ${{ needs.validate-inputs.outputs.sha }}
+          path: student
+          fetch-depth: 1
+          token: ${{ secrets.SKILLRIVET_STUDENT_REPO_READ_TOKEN }}
       - name: Write submission record
         shell: bash
         run: |
