@@ -93,6 +93,9 @@ jobs:
           cat > /tmp/sub.json <<EOF
           {"submissionId":"${{ inputs.submission_id }}","projectId":"PY-002","learningPackageVersion":"${{ inputs.learning_package_version }}","commitSha":"${{ needs.validate-inputs.outputs.sha }}","githubRepositoryUrl":"https://github.com/${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}"}
           EOF
+      - name: Install runner assessment tooling
+        shell: bash
+        run: pip install -q flit_core pytest 'beautifulsoup4>=4.12'
       - name: Run trusted suite
         working-directory: engine
         env:
@@ -127,7 +130,9 @@ jobs:
           STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           AV: ${{ inputs.assessment_version }}
       - uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
+        if: always()
         with:
           name: assessment-report-${{ inputs.submission_id }}
           path: ${{ runner.temp }}/report.json
           retention-days: 14
+          if-no-files-found: ignore

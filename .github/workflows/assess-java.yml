@@ -121,7 +121,9 @@ jobs:
           STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           AV: ${{ inputs.assessment_version }}
       - uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
+        if: always()
         with:
           name: assessment-report-${{ inputs.submission_id }}
           path: ${{ runner.temp }}/report.json
           retention-days: 14
+          if-no-files-found: ignore
