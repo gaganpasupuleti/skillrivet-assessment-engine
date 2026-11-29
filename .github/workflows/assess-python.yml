@@ -76,11 +76,11 @@ jobs:
       image: python:3.12-slim-bookworm
       options: --cpus=2 --memory=4g --pids-limit=256 --security-opt no-new-privileges
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1635ce35493f4b42112e07a809
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: ${{ github.repository }}
           path: engine
-      - uses: actions/checkout@11bd71901bbe5b1635ce35493f4b42112e07a809
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           ref: ${{ needs.validate-inputs.outputs.sha }}
@@ -126,7 +126,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           AV: ${{ inputs.assessment_version }}
-      - uses: actions/upload-artifact@ea165fc8a85a330e8437441e7231877ceea0b06e
+      - uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
         with:
           name: assessment-report-${{ inputs.submission_id }}
           path: ${{ runner.temp }}/report.json

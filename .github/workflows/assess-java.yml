@@ -68,18 +68,18 @@ jobs:
       image: eclipse-temurin:17-jammy
       options: --cpus=2 --memory=4g --pids-limit=256 --security-opt no-new-privileges
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1635ce35493f4b42112e07a809
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: ${{ github.repository }}
           path: engine
-      - uses: actions/checkout@11bd71901bbe5b1635ce35493f4b42112e07a809
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           ref: ${{ needs.validate-inputs.outputs.sha }}
           path: student
           fetch-depth: 1
           token: ${{ secrets.SKILLRIVET_STUDENT_REPO_READ_TOKEN }}
-      - uses: actions/setup-python@8e9fef8ad54b4ab1e22b1b9a4d37bfec4506130
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
         with:
           python-version: "3.12"
       - name: Write submission record
@@ -120,7 +120,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           AV: ${{ inputs.assessment_version }}
-      - uses: actions/upload-artifact@ea165fc8a85a330e8437441e7231877ceea0b06e
+      - uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
         with:
           name: assessment-report-${{ inputs.submission_id }}
           path: ${{ runner.temp }}/report.json
