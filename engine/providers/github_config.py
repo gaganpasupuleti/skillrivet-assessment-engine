@@ -30,12 +30,16 @@ def github_provider_ready() -> dict:
             "reason": "SKILLRIVET_GITHUB_DISPATCH not enabled — remote workflows remain off by default.",
             "mode": "local-only",
         }
-    token = os.environ.get("SKILLRIVET_GITHUB_APP_TOKEN", "").strip()
+    from engine.providers.github_app_auth import resolve_github_token
+
+    token = resolve_github_token()
+    has_app = bool(os.environ.get("SKILLRIVET_GITHUB_APP_ID", "").strip())
     if not token:
         return {
             "ready": False,
-            "reason": "SKILLRIVET_GITHUB_APP_TOKEN missing — install GitHub App and store installation token on server only.",
+            "reason": "GitHub credentials missing — configure App (SKILLRIVET_GITHUB_APP_ID + installation) or server-only SKILLRIVET_GITHUB_APP_TOKEN.",
             "mode": "unconfigured",
+            "appConfigured": has_app,
         }
     engine_repo = os.environ.get("SKILLRIVET_ASSESSMENT_ENGINE_REPO", "").strip()
     if not engine_repo or "/" not in engine_repo:

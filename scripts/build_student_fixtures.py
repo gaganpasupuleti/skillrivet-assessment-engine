@@ -58,13 +58,28 @@ def remove_tree(dest: Path) -> None:
 
 def copy_tree(src: Path, dest: Path) -> None:
     remove_tree(dest)
-    shutil.copytree(src, dest, ignore=shutil.ignore_patterns(".venv", "__pycache__", "reports", "target", "data", ".git"))
+    shutil.copytree(
+        src,
+        dest,
+        ignore=shutil.ignore_patterns(
+            ".venv", "__pycache__", "reports", "target", "data", ".git", "http-client.private.env.json"
+        ),
+    )
+    purge_sensitive_files(dest)
+
+
+def purge_sensitive_files(root: Path) -> None:
+    for name in ("http-client.private.env.json", ".env"):
+        for p in root.rglob(name):
+            if p.is_file():
+                p.unlink(missing_ok=True)
 
 
 def copy_jv_dist(dest: Path) -> None:
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copytree(JV_DIST / "app", dest / "app", dirs_exist_ok=True)
     shutil.copytree(JV_DIST / "scripts", dest / "scripts", dirs_exist_ok=True)
+    purge_sensitive_files(dest)
 
 
 def init_repo(repo_dir: Path, message: str) -> str:

@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 
 from engine import ASSESSMENT_VERSION
+from engine.providers.github_app_auth import resolve_github_token
 from engine.providers.github_client import dispatch_workflow, fetch_bytes, get_workflow_run, list_run_artifacts, list_workflow_runs
 from engine.providers.github_config import cost_limits, github_provider_ready, parse_github_url, validate_dispatch_inputs
 from engine.providers.github_verify import validate_remote_report
@@ -64,7 +65,7 @@ def dispatch_assessment(submission: dict) -> dict:
     if not student:
         return {"ok": False, "errors": ["Invalid student repository URL"]}
 
-    token = os.environ.get("SKILLRIVET_GITHUB_APP_TOKEN", "").strip()
+    token = resolve_github_token()
     eng_owner, eng_repo, ref = _engine_repo_parts()
     wf = _workflow_file(submission["projectId"])
 
@@ -129,7 +130,7 @@ def poll_workflow_run(*, workflow_run_id: str) -> dict:
     st = github_provider_ready()
     if not st["ready"]:
         return {"ok": False, "errors": [st["reason"]]}
-    token = os.environ.get("SKILLRIVET_GITHUB_APP_TOKEN", "").strip()
+    token = resolve_github_token()
     eng_owner, eng_repo, _ = _engine_repo_parts()
     try:
         run = get_workflow_run(token=token, engine_owner=eng_owner, engine_repo=eng_repo, run_id=int(workflow_run_id))
@@ -164,7 +165,7 @@ def fetch_assessment_report(*, workflow_run_id: str, submission_id: str) -> dict
     st = github_provider_ready()
     if not st["ready"]:
         return {"ok": False, "errors": [st["reason"]]}
-    token = os.environ.get("SKILLRIVET_GITHUB_APP_TOKEN", "").strip()
+    token = resolve_github_token()
     eng_owner, eng_repo, _ = _engine_repo_parts()
     poll = poll_workflow_run(workflow_run_id=workflow_run_id)
     if not poll.get("ok"):

@@ -1,18 +1,20 @@
-# Student fixture catalog
-| fixtureKey | expected | SHA |
+# Student fixture catalog (remote pilot)
+Python: `https://github.com/gaganpasupuleti/skillrivet-student-fixtures-python` · Java: `https://github.com/gaganpasupuleti/skillrivet-student-fixtures-java`
+
+| fixtureKey | expected | remote SHA |
 | --- | --- | --- |
-| PY-002-good | pass | `cb7d93ed8e93f6e8978a643dbecfa1d2a616095f` |
-| PY-002-bad-inventory | fail | `475efb7ba8acaef6cd0b886353132647a42cc345` |
-| PY-002-bad-auth | fail | `7538d2f4be4bcda32d645ffa8f24afaf54de61af` |
-| PY-002-missing-file | fail | `45c4ae3fb2278297e55d6842f4ec5bb9192a5c75` |
-| PY-002-alt-valid | pass | `65f9db0425972d35586e97552b3614a0e574b3e7` |
-| PY-002-corrected-bad | fail | `2c22d6a8be57fc853c09e5e9d1f32bf1e9de5fb7` |
-| PY-002-corrected-good | pass | `0ad7d303528b5f27bcb7a1b5036ec654cb2bfc9b` |
-| JV-009-good | pass | `051b074a80aed088cc326ab80419ac7d813383db` |
-| JV-009-bad-order | fail | `874684bdced98822465124956c0d24858c9703b0` |
-| JV-009-bad-rest | fail | `91a759ded25814d4788ebba2be31ba52920561e9` |
-| JV-009-bad-auth | fail | `0d5544b14f827b9fe68dffe8ec65bcdcb8e94319` |
-| JV-009-compile-fail | fail | `8002e9376c086bc7832c06e2a238e7a8be989533` |
-| JV-009-alt-valid | pass | `3b4d20cda3fe3d169447d8f29e2fe86c80dfd86f` |
-| JV-009-corrected-bad | fail | `fd885ecac44132dd59e012f63dd7b3bb61158dbc` |
-| JV-009-corrected-good | pass | `082395c828baa59489ce2bc54d391bc65aaa10db` |
+| PY-002-good | pass | `b04c5d84c53f8abedf0318daf019f0b097651c99` |
+| PY-002-bad-inventory | fail | `b9f82f873b39c570855f281af97651cb68bc9baa` |
+| PY-002-bad-auth | fail | `78e2ad56e6e9a147ea88dfa446d390a587b3a225` |
+| PY-002-missing-file | fail | `69c79b037c54348e0c8fd6b90de1059ba3038fb6` |
+| PY-002-alt-valid | pass | `5c4ccf9f527e7ca3fb8b6d040083f47a1c928d76` |
+| PY-002-corrected-bad | fail | `21bc4ba325fb4cec8d28d87a90d40249224af194` |
+| PY-002-corrected-good | pass | `ab424e5d67903ce52934cae69fd8e98d32bba8de` |
+| JV-009-good | pass | `1d837d323498728113d5c7044a427ec1d9d02fd9` |
+| JV-009-bad-order | fail | `9823fa6fa1f7f93e90f0c20a1d84ab60cdc77010` |
+| JV-009-bad-rest | fail | `091cfa2f917055fdfd59dab509e5c62e84e5d585` |
+| JV-009-bad-auth | fail | `cd4b78cfbaf6fdf677ef0ff1d10119f3d7ff1d94` |
+| JV-009-compile-fail | fail | `c1efa832fca9a4cc24d16d85d7ed2d9ed837ca4e` |
+| JV-009-alt-valid | pass | `22f9e7e91f4f56308e44b649cb16acba819d31a8` |
+| JV-009-corrected-bad | fail | `5e2005146a8b49c240c6216cc1ffe1e6aeb730d3` |
+| JV-009-corrected-good | pass | `9ccecbfbc725b12a7369a06fa188ff50ebfe3ff4` |
