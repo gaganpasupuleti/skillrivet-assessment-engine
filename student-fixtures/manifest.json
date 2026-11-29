@@ -1,0 +1,29 @@
+[
+  {
+    "fixtureKey": "PY-002-good",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-good",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-good",
+    "factoryRoot": ".",
+    "commitSha": "519036ea957c4e36791abe337c6ba87c7fa8d91e",
+    "variant": "correct"
+  },
+  {
+    "fixtureKey": "PY-002-bad-inventory",
+    "projectId": "PY-002",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/stockflow-bad-inventory",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/PY-002-bad-inventory",
+    "factoryRoot": ".",
+    "commitSha": "81cc8184f9f1c00af5955e3412dfd497817aaecd",
+    "variant": "defect-inventory"
+  },
+  {
+    "fixtureKey": "JV-009-good",
+    "projectId": "JV-009",
+    "githubRepositoryUrl": "https://github.com/skillrivet-fixtures/retailflow-good",
+    "localRepo": "skillrivet-assessment-engine/student-fixtures/JV-009-good",
+    "factoryRoot": ".",
+    "commitSha": "5ef1b7f6656efe72b97463a6f66ceb79c311b59b",
+    "variant": "correct"
+  }
+]

@@ -49,6 +49,18 @@
       "repairIds": ["REP-PY002-004"]
     },
     {
+      "checkId": "ASSESS-PY002-TRUSTED-BEHAVIOR",
+      "mandatory": true,
+      "category": "functional-behavior",
+      "description": "Trusted negative-stock rule (engine-owned tests)",
+      "expectedBehavior": "Cannot stock out below zero",
+      "procedure": "trusted-pytest",
+      "trustedPath": "engine/trustedtests/py002",
+      "prerequisiteCheckIds": ["ASSESS-PY002-IMPORT"],
+      "timeoutSeconds": 600,
+      "repairIds": ["REP-PY002-005"]
+    },
+    {
       "checkId": "ASSESS-PY002-REGRESSION",
       "mandatory": true,
       "category": "functional-behavior",

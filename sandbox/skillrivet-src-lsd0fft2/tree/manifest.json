@@ -1,0 +1,9 @@
+{
+  "mode": "ready-to-run",
+  "entryPoints": [
+    "SETUP.bat",
+    "START.bat",
+    "STOP.bat",
+    "TEST.bat"
+  ]
+}

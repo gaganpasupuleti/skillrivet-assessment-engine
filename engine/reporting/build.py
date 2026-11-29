@@ -21,6 +21,7 @@ def build_report(
     suite: dict,
     results: list[dict],
     execution_provider: str,
+    verification_type: str = "submitted-source",
     workflow_run_id: str | None = None,
     reference_application_commit: str | None = None,
 ) -> dict:
@@ -43,6 +44,7 @@ def build_report(
         "referenceApplicationCommit": reference_application_commit or suite.get("referenceApplicationCommit"),
         "referenceAssessmentSuiteVersion": suite.get("assessmentVersion"),
         "executionProvider": execution_provider,
+        "verificationType": verification_type,
         "workflowRunId": workflow_run_id,
         "disclaimer": "Trusted assessment — scoring executed outside student-controlled report files.",
         "startedAt": submission.get("submittedAt", now),

@@ -88,6 +88,23 @@ def execute_check(check: dict, source_root: Path) -> dict:
         obs = (err or out)[-400:]
         return _result(check, "PASS" if code == 0 else "FAIL", obs, out, err, started)
 
+    if procedure == "trusted-pytest":
+        py = _python_exe(source_root)
+        engine_root = Path(__file__).resolve().parents[2]
+        trusted = check.get("trustedPath", "engine/trustedtests/py002")
+        env = {**os.environ, "SKILLRIVET_STUDENT_ROOT": str(source_root)}
+        proc = subprocess.run(
+            [py, "-m", "pytest", "-q", str(engine_root / trusted)],
+            cwd=engine_root,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=env,
+        )
+        code, out, err = proc.returncode, proc.stdout, proc.stderr
+        obs = (err or out)[-800:] if code != 0 else "trusted pytest OK"
+        return _result(check, "PASS" if code == 0 else "FAIL", obs, out, err, started)
+
     if procedure == "import-factory":
         py = _python_exe(source_root)
         code, out, err = _run(

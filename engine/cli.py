@@ -34,7 +34,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--fixture", help="Named fixture from sandbox/fixtures.json")
     p.add_argument("--submission-json", help="Path to submission record JSON")
     p.add_argument("--output", help="Write assessment report JSON here")
-    p.add_argument("--provider", default="local", choices=("local", "github-actions"))
+    p.add_argument("--provider", default="local", choices=("local", "submitted-source", "github-actions"))
+    p.add_argument("--verification-type", default="submitted-source")
     args = p.parse_args(argv)
 
     suite = load_suite(_suite_path(args.project_id, args.package_version))
@@ -73,6 +74,7 @@ def main(argv: list[str] | None = None) -> int:
         suite=suite,
         results=results,
         execution_provider=args.provider,
+        verification_type=args.verification_type,
         reference_application_commit=suite.get("referenceApplicationCommit"),
     )
     out = json.dumps(report, indent=2)
