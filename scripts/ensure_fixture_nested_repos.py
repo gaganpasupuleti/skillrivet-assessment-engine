@@ -129,21 +129,21 @@ def init_nested_repo(key: str, message: str) -> str:
     code, head, err = git_run(["rev-parse", "HEAD"], repo)
     if code != 0:
         raise RuntimeError(f"rev-parse failed for {key}: {err}")
-    return head.lower()
+    code, tree, err = git_run(["rev-parse", "HEAD^{tree}"], repo)
+    if code != 0:
+        raise RuntimeError(f"tree rev-parse failed for {key}: {err}")
+    return head.lower(), tree.lower()
 
 
-def verify_head(key: str, expected_sha: str) -> list[str]:
+def verify_tree(key: str, expected_tree: str) -> list[str]:
     repo = FIXTURES / key
     if not (repo / ".git").is_dir():
         return [f"{key}: nested .git missing"]
-    code, head, err = git_run(["rev-parse", "HEAD"], repo)
+    code, tree, err = git_run(["rev-parse", "HEAD^{tree}"], repo)
     if code != 0:
-        return [f"{key}: {err or 'rev-parse failed'}"]
-    if head.lower() != expected_sha.lower():
-        return [f"{key}: HEAD {head} != pinned {expected_sha}"]
-    code2, _, err2 = git_run(["cat-file", "-e", f"{expected_sha}^{{commit}}"], repo)
-    if code2 != 0:
-        return [f"{key}: commit {expected_sha} not in nested repo: {err2}"]
+        return [f"{key}: {err or 'rev-parse HEAD^{tree} failed'}"]
+    if tree.lower() != expected_tree.lower():
+        return [f"{key}: tree {tree} != pinned {expected_tree}"]
     return []
 
 
@@ -191,23 +191,29 @@ def ensure_all(verify_only: bool, refresh_pins: bool) -> int:
     keys = list_fixture_keys()
     for key in keys:
         pin = pins.get(key, {})
-        expected = pin.get("commitSha", "")
+        expected_tree = pin.get("treeSha", "")
         message = pin.get("commitMessage", f"Fixture {key}")
         if not has_vendored_tree(key):
             if key in fixture_dirs_from_git() or key in pins:
                 errors.append(f"{key}: gitlink or pin exists but tree is empty — vendor files under student-fixtures/{key}")
             continue
         if verify_only:
-            if not expected:
-                errors.append(f"{key}: no pin in local-git-pins.json")
+            if not expected_tree:
+                errors.append(f"{key}: no treeSha in local-git-pins.json")
                 continue
             if not (FIXTURES / key / ".git").is_dir():
                 init_nested_repo(key, message)
-            errors.extend(verify_head(key, expected))
+            errors.extend(verify_tree(key, expected_tree))
             continue
         if refresh_pins:
-            sha = init_nested_repo(key, message)
-            pin = {**pin, "fixtureKey": key, "commitSha": sha, "commitMessage": message}
+            sha, tree = init_nested_repo(key, message)
+            pin = {
+                **pin,
+                "fixtureKey": key,
+                "commitSha": sha,
+                "treeSha": tree,
+                "commitMessage": message,
+            }
             pins[key] = pin
             refreshed.append(pin)
             sync_map_sha(key, sha)
@@ -215,10 +221,10 @@ def ensure_all(verify_only: bool, refresh_pins: bool) -> int:
             continue
         if not (FIXTURES / key / ".git").is_dir():
             init_nested_repo(key, message)
-        if not expected:
-            errors.append(f"{key}: no pin in local-git-pins.json")
+        if not expected_tree:
+            errors.append(f"{key}: no treeSha in local-git-pins.json")
             continue
-        errors.extend(verify_head(key, expected))
+        errors.extend(verify_tree(key, expected_tree))
 
     if refreshed:
         save_pins(sorted(pins.values(), key=lambda e: e["fixtureKey"]))
