@@ -1,6 +1,6 @@
 # Trusted PY-002 assessment — acquisition (credentials) then isolated execution (no App secrets).
 name: SkillRivet assess PY-002
-run-name: assess-${{ inputs.submission_id }}
+run-name: assess-${{ inputs.submission_id }}${{ inputs.assessment_attempt_id != '' && format('#{0}', inputs.assessment_attempt_id) || '' }}
 
 on:
   workflow_dispatch:
@@ -43,7 +43,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: assess-${{ inputs.submission_id }}
+  group: assess-${{ inputs.submission_id }}${{ inputs.assessment_attempt_id != '' && format('#{0}', inputs.assessment_attempt_id) || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -199,6 +199,7 @@ jobs:
           SUB_ID: ${{ inputs.submission_id }}
           SHA: ${{ needs.validate-inputs.outputs.sha }}
           PKG_VER: ${{ inputs.learning_package_version }}
+          ATTEMPT_ID: ${{ inputs.assessment_attempt_id }}
         run: |
           python3 - <<'PY'
           import json, os
@@ -213,6 +214,9 @@ jobs:
           data["submittedCommitSha"] = os.environ["SHA"].lower()
           data["projectId"] = "PY-002"
           data["learningPackageVersion"] = os.environ.get("PKG_VER", data.get("learningPackageVersion", "1.0.0"))
+          aid = os.environ.get("ATTEMPT_ID", "").strip()
+          if aid:
+              data["assessmentAttemptId"] = aid
           json.dump(data, open(p, "w", encoding="utf-8"), indent=2)
           PY
       - uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1

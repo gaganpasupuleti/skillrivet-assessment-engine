@@ -18,9 +18,10 @@ def test_correlate_without_dispatch():
         "githubDispatchIntentAt": "2026-11-30T11:59:00Z",
     }
 
+    attempt = submission["githubAssessmentAttemptId"]
     runs = [
         _run("assess-other", 10),
-        _run(f"assess-{submission['submissionId']}", 77),
+        _run(f"assess-{submission['submissionId']}#{attempt}", 77),
     ]
 
     with (

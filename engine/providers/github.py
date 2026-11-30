@@ -42,8 +42,16 @@ def _workflow_file(project_id: str) -> str:
     return st["workflowFiles"][project_id]
 
 
-def _expected_run_name(submission_id: str) -> str:
-    return f"assess-{submission_id}"
+def _expected_run_name(submission_id: str, assessment_attempt_id: str | None = None) -> str:
+    """Legacy pilot runs use assess-{submissionId}; new runs include attempt identity."""
+    base = f"assess-{submission_id}"
+    if assessment_attempt_id:
+        return f"{base}#{assessment_attempt_id}"
+    return base
+
+
+def _run_title(run: dict) -> str:
+    return (run.get("name") or "").strip() or (run.get("display_title") or "").strip()
 
 
 def _normalize_workflow_path(path: str) -> str:
@@ -61,11 +69,17 @@ def _run_matches_correlation(
     assessment_attempt_id: str | None,
     since_iso: str | None,
 ) -> bool:
-    expected_name = _expected_run_name(submission_id)
-    run_name = (run.get("name") or "").strip()
+    expected = _expected_run_name(submission_id, assessment_attempt_id)
+    title = _run_title(run)
     display = (run.get("display_title") or "").strip()
-    if run_name != expected_name and display != expected_name:
-        return False
+    name_ok = title == expected or display == expected
+    if not name_ok:
+        if assessment_attempt_id:
+            return False
+        legacy_only = f"assess-{submission_id}"
+        legacy_ok = (title == legacy_only or display == legacy_only) and "#" not in title and "#" not in display
+        if not legacy_ok:
+            return False
     wf_path = _normalize_workflow_path(run.get("path") or "")
     if workflow_file.lower() not in wf_path:
         return False
@@ -73,16 +87,11 @@ def _run_matches_correlation(
         created = run.get("created_at") or ""
         if created and created < since_iso:
             return False
-    # Tighten correlation when attempt id is known (display / API metadata only — not exact-once).
-    attempt_meta = (run.get("display_title") or "") + (run.get("head_branch") or "")
-    if assessment_attempt_id and assessment_attempt_id in attempt_meta:
-        pass  # future: workflow may echo attempt in title
-    # Student repo + commit are enforced at artifact ingest; skip unavailable fields on list API.
     _ = (student_owner, student_name, commit_sha)
     return True
 
 
-def _pick_correlated_run(
+def _find_correlated_run_ids(
     runs: list[dict],
     *,
     submission_id: str,
@@ -96,11 +105,12 @@ def _pick_correlated_run(
     token: str | None = None,
     eng_owner: str | None = None,
     eng_repo: str | None = None,
-) -> int | None:
+) -> list[int]:
     artifact_exact = f"assessment-report-{submission_id}"
     owner = student["owner"]
     name = student["name"]
     sha = commit_sha.lower()
+    matches: list[int] = []
     ordered = sorted(runs, key=lambda r: int(r.get("id") or 0), reverse=True)
     for run in ordered:
         rid = int(run.get("id") or 0)
@@ -126,8 +136,45 @@ def _pick_correlated_run(
                     continue
             except RuntimeError:
                 continue
-        return rid
-    return None
+        matches.append(rid)
+    return matches
+
+
+def _pick_correlated_run(
+    runs: list[dict],
+    *,
+    submission_id: str,
+    workflow_file: str,
+    student: dict,
+    commit_sha: str,
+    assessment_attempt_id: str | None,
+    since_iso: str | None,
+    max_run_id: int = 0,
+    require_completed_artifact: bool = False,
+    token: str | None = None,
+    eng_owner: str | None = None,
+    eng_repo: str | None = None,
+) -> tuple[int | None, str | None]:
+    """Return (run_id, error) — error set when multiple runs match."""
+    ids = _find_correlated_run_ids(
+        runs,
+        submission_id=submission_id,
+        workflow_file=workflow_file,
+        student=student,
+        commit_sha=commit_sha,
+        assessment_attempt_id=assessment_attempt_id,
+        since_iso=since_iso,
+        max_run_id=max_run_id,
+        require_completed_artifact=require_completed_artifact,
+        token=token,
+        eng_owner=eng_owner,
+        eng_repo=eng_repo,
+    )
+    if len(ids) > 1:
+        return None, "Ambiguous correlation: multiple workflow runs match this submission/attempt"
+    if not ids:
+        return None, None
+    return ids[0], None
 
 
 def correlate_workflow_run(
@@ -165,9 +212,10 @@ def correlate_workflow_run(
 
     deadline = time.time() + max(0, int(wait_seconds))
     run_id = None
+    ambiguous: str | None = None
     while True:
         runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo, per_page=30)
-        run_id = _pick_correlated_run(
+        run_id, ambiguous = _pick_correlated_run(
             runs,
             submission_id=submission_id,
             workflow_file=wf,
@@ -178,6 +226,13 @@ def correlate_workflow_run(
             max_run_id=max_run_id,
             require_completed_artifact=False,
         )
+        if ambiguous:
+            return {
+                "ok": False,
+                "errors": [ambiguous],
+                "ambiguousCorrelation": True,
+                "studentRepository": student["fullName"],
+            }
         if run_id:
             break
         if time.time() >= deadline:
@@ -368,6 +423,9 @@ def ingest_remote_report(
     workflow_run_id: str,
     student_repo_full_name: str,
 ) -> dict:
+    attempt = (
+        submission.get("githubAssessmentAttemptId") or submission.get("assessmentAttemptId") or ""
+    ).strip() or None
     errors = validate_remote_report(
         report,
         submission_id=submission["submissionId"],
@@ -377,6 +435,7 @@ def ingest_remote_report(
         student_repo_full_name=student_repo_full_name,
         workflow_run_id=workflow_run_id,
         expected_assessment_version=ASSESSMENT_VERSION,
+        expected_assessment_attempt_id=attempt,
     )
     if errors:
         return {"ok": False, "errors": errors}

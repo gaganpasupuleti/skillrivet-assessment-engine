@@ -15,6 +15,7 @@ def _sections(text: str):
 def test_python_workflow_isolation_contract():
     text = (WORKFLOWS / "assess-python.yml").read_text(encoding="utf-8")
     assert "run-name: assess-${{ inputs.submission_id }}" in text
+    assert "assessment_attempt_id" in text
     acquire, assess = _sections(text)
     assert "create-github-app-token" in acquire
     assert "private-key" in acquire
