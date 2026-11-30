@@ -20,6 +20,7 @@ This pull request is limited to **continuous integration** and **student fixture
 
 ## Fixture vendoring policy
 
+- **Cross-platform trees:** Windows CRLF in the working tree was the root cause of local `treeSha` verify failures vs Linux CI pins. Each nested repo gets `NESTED_REPO.gitattributes` (`eol=lf`) and `git add --renormalize`; engine root `.gitattributes` sets `student-fixtures/** text=auto eol=lf`. Run `python scripts/ensure_fixture_nested_repos.py` (no flags) to re-init nested repos after checkout on Windows.
 - Nested `.git` directories are created at CI/runtime by `ensure_fixture_nested_repos.py`, not committed.
 - Pins in `local-git-pins.json` record **commitSha** and **treeSha**; `--verify` fails loudly on mismatch (no silent pin updates).
 - `PY-002-good` / `PY-002-bad-auth` and `JV-009-good` / `JV-009-bad-auth` must remain **tree-distinct** with canonical auth defects (broken password verifier vs disabled API auth).

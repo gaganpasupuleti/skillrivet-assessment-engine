@@ -1,0 +1,8 @@
+# Copied into each nested fixture repo — deterministic tree SHAs (Linux CI pins).
+* text=auto eol=lf
+*.jar binary
+*.zip binary
+*.gif binary
+*.png binary
+*.ico binary
+*.sqlite binary

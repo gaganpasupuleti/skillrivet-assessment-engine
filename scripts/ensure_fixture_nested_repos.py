@@ -27,6 +27,7 @@ COMMIT_IDENTITY = {
 }
 
 GITLINK_MODE = "160000"
+NESTED_ATTRS = ENGINE / "student-fixtures" / "NESTED_REPO.gitattributes"
 
 
 def git_run(args: list[str], cwd: Path, extra_env: dict | None = None) -> tuple[int, str, str]:
@@ -120,9 +121,20 @@ def init_nested_repo(key: str, message: str) -> str:
         ["config", "user.email", COMMIT_IDENTITY["GIT_AUTHOR_EMAIL"]],
         repo,
     )
+    info_attrs = repo / ".git" / "info" / "attributes"
+    info_attrs.parent.mkdir(parents=True, exist_ok=True)
+    if NESTED_ATTRS.is_file():
+        shutil.copyfile(NESTED_ATTRS, info_attrs)
+    else:
+        info_attrs.write_text("* text=auto eol=lf\n", encoding="utf-8")
     code, _, err = git_run(["add", "-A"], repo)
     if code != 0:
         raise RuntimeError(f"git add failed for {key}: {err}")
+    renorm_code, _, renorm_err = git_run(["add", "--renormalize", "."], repo)
+    if renorm_code != 0:
+        code2, _, err2 = git_run(["add", "-A"], repo)
+        if code2 != 0:
+            raise RuntimeError(f"git renormalize/add failed for {key}: {renorm_err or err2}")
     code, _, err = git_run(["commit", "-m", message, "--allow-empty"], repo)
     if code != 0:
         raise RuntimeError(f"git commit failed for {key}: {err}")
@@ -234,13 +246,16 @@ def ensure_all(verify_only: bool, refresh_pins: bool) -> int:
             sync_map_sha(key, sha)
             update_catalog_line(key, sha)
             continue
-        if not (FIXTURES / key / ".git").is_dir():
-            init_nested_repo(key, message)
         if not expected_tree:
             errors.append(f"{key}: no treeSha in local-git-pins.json")
             continue
-        errors.extend(verify_commit(key, pin.get("commitSha", "")))
-        errors.extend(verify_tree(key, expected_tree))
+        pin_errs = []
+        if (FIXTURES / key / ".git").is_dir():
+            pin_errs = verify_commit(key, pin.get("commitSha", "")) + verify_tree(key, expected_tree)
+        if pin_errs or not (FIXTURES / key / ".git").is_dir():
+            init_nested_repo(key, message)
+            pin_errs = verify_commit(key, pin.get("commitSha", "")) + verify_tree(key, expected_tree)
+        errors.extend(pin_errs)
 
     if refreshed:
         save_pins(sorted(pins.values(), key=lambda e: e["fixtureKey"]))

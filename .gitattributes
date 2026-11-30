@@ -1,0 +1,2 @@
+# Normalize vendored student fixture working trees (nested repos use their own .gitattributes).
+student-fixtures/** text=auto eol=lf
