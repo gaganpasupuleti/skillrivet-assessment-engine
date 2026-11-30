@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="rf-body">
+<div class="rf-layout">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="rf-main">
+        <div class="rf-page-header"><h2>Settings</h2></div>
+        <div class="rf-panel">
+            <table class="rf-table">
+                <tbody>
+                <tr><th>Application</th><td th:text="${appName}">RetailFlow</td></tr>
+                <tr><th>Active profile</th><td th:text="${activeProfile}">dev</td></tr>
+                <tr><th>Database URL</th><td th:text="${datasourceUrl}">jdbc:h2:...</td></tr>
+                <tr><th>REST API</th><td>/api/v1/** (JWT)</td></tr>
+                <tr><th>Web UI auth</th><td>Session + form login</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+</html>

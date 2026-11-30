@@ -1,0 +1,13 @@
+{
+  "project_id": "JV-009",
+  "project_name": "Store Management",
+  "source_repository": "https://github.com/gaebar/store-management-application",
+  "source_branch": "master",
+  "source_commit": "f943fb7ece39e32392ff34b510a97b1020a9c433",
+  "license_file": "LICENSE.txt",
+  "license": "MIT",
+  "license_verified": true,
+  "acquisition_date": "2026-11-29",
+  "import_method": "git archive HEAD",
+  "submodule_lfs_notes": []
+}

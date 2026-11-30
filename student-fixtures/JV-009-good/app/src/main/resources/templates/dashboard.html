@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body class="rf-body">
+<div class="rf-layout">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <main class="rf-main">
+        <div class="rf-page-header">
+            <h2>Dashboard</h2>
+            <span class="rf-muted">Live metrics from your store database</span>
+        </div>
+        <div class="rf-grid">
+            <div class="rf-card"><h3>Products</h3><p class="rf-metric" th:text="${metrics.productCount}">0</p></div>
+            <div class="rf-card"><h3>Categories</h3><p class="rf-metric" th:text="${metrics.categoryCount}">0</p></div>
+            <div class="rf-card"><h3>Customers</h3><p class="rf-metric" th:text="${metrics.customerCount}">0</p></div>
+            <div class="rf-card"><h3>Sales Orders</h3><p class="rf-metric" th:text="${metrics.orderCount}">0</p></div>
+            <div class="rf-card"><h3>Inventory Lines</h3><p class="rf-metric" th:text="${metrics.inventoryLineCount}">0</p></div>
+            <div class="rf-card"><h3>Catalog Value</h3><p class="rf-metric" th:text="${'$' + #numbers.formatDecimal(metrics.catalogValue, 0, 'COMMA', 2, 'POINT')}">$0</p></div>
+        </div>
+
+        <div class="rf-panel">
+            <h3 style="margin-top:0;">Orders by status</h3>
+            <table class="rf-table" th:if="${!metrics.ordersByStatus.isEmpty()}">
+                <thead><tr><th>Status</th><th>Count</th></tr></thead>
+                <tbody>
+                <tr th:each="entry : ${metrics.ordersByStatus}">
+                    <td th:text="${entry.key}">PENDING</td>
+                    <td th:text="${entry.value}">1</td>
+                </tr>
+                </tbody>
+            </table>
+            <p th:if="${metrics.ordersByStatus.isEmpty()}" class="rf-muted">No orders yet.</p>
+        </div>
+
+        <div class="rf-panel">
+            <h3 style="margin-top:0;">Low stock (&lt; 20 units)</h3>
+            <table class="rf-table" th:if="${!metrics.lowStockItems.isEmpty()}">
+                <thead><tr><th>Store</th><th>Product</th><th>Qty</th><th>Status</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${metrics.lowStockItems}">
+                    <td th:text="${row.storeName}">Store</td>
+                    <td th:text="${row.itemName}">Item</td>
+                    <td th:text="${row.quantity}">5</td>
+                    <td><span class="rf-badge low" th:text="${row.status}">LOW</span></td>
+                </tr>
+                </tbody>
+            </table>
+            <p th:if="${metrics.lowStockItems.isEmpty()}" class="rf-muted">No low-stock alerts.</p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

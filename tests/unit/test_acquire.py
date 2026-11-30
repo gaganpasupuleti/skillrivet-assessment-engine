@@ -1,5 +1,7 @@
 import json
 import unittest
+
+import pytest
 from pathlib import Path
 
 from engine.acquisition.acquire import acquire_submission_source
@@ -16,6 +18,7 @@ class TestAcquire(unittest.TestCase):
             "https://github.com/skillrivet-fixtures/stockflow-good",
         )
 
+    @pytest.mark.acquisition
     def test_unknown_mapping(self):
         r = acquire_submission_source(
             github_repository_url="https://github.com/x/y",
@@ -24,6 +27,9 @@ class TestAcquire(unittest.TestCase):
         )
         self.assertFalse(r["ok"])
 
+
+@pytest.mark.integration
+class TestAcquirePinnedFixture(unittest.TestCase):
     @unittest.skipUnless(MAP.is_file(), "student fixtures not built")
     def test_good_fixture_sha(self):
         m = json.loads(MAP.read_text(encoding="utf-8"))
