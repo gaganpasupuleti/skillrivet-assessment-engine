@@ -1,5 +1,7 @@
-# Trusted StockFlow assessment — dispatch only from SkillRivet platform with GitHub App credentials.
+# Trusted PY-002 assessment — acquisition (credentials) then isolated execution (no App secrets).
 name: SkillRivet assess PY-002
+run-name: assess-${{ inputs.submission_id }}
+
 on:
   workflow_dispatch:
     inputs:
@@ -68,10 +70,10 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "sha=${SHA,,}" >> "$GITHUB_OUTPUT"
 
-  assess:
+  acquire-student-source:
     needs: validate-inputs
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/create-github-app-token@af35edadc00be37caa72ed9f3e6d5f7801bfdf09
         id: app-token
@@ -87,35 +89,98 @@ jobs:
         with:
           repository: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           ref: ${{ needs.validate-inputs.outputs.sha }}
-          path: student
+          path: student-staging
           fetch-depth: 1
           token: ${{ steps.app-token.outputs.token }}
-      - run: python3 --version
+      - name: Verify submitted commit SHA
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual=$(git -C student-staging rev-parse HEAD)
+          expected="${{ needs.validate-inputs.outputs.sha }}"
+          [[ "${actual,,}" == "${expected,,}" ]] || { echo "Commit mismatch"; exit 1; }
+      - name: Sanitize student source (strip VCS and credential files)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf student-staging/.git
+          find student-staging -type f \( -name '*.pem' -o -name '.env' -o -name 'id_rsa' -o -name 'id_rsa.*' \) -delete || true
+      - name: Package student source tarball
+        shell: bash
+        run: tar -czf student-source.tar.gz -C student-staging .
+      - uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
+        with:
+          name: student-source-${{ inputs.submission_id }}
+          path: student-source.tar.gz
+          retention-days: 3
+
+  trusted-assess:
+    needs: [validate-inputs, acquire-student-source]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ${{ github.repository }}
+          path: engine
+      - uses: actions/download-artifact@4fa7c00a561fee5da3f5af0f8d247307f0206f6c
+        with:
+          name: student-source-${{ inputs.submission_id }}
+      - name: Unpack student source (read-only tree)
+        shell: bash
+        run: |
+          mkdir -p student-unpack
+          tar -xzf student-source.tar.gz -C student-unpack
+          chmod -R a-w student-unpack || true
       - name: Write submission record
         shell: bash
         run: |
-          cat > /tmp/sub.json <<EOF
+          cat > "${RUNNER_TEMP}/sub.json" <<EOF
           {"submissionId":"${{ inputs.submission_id }}","projectId":"PY-002","learningPackageVersion":"${{ inputs.learning_package_version }}","commitSha":"${{ needs.validate-inputs.outputs.sha }}","githubRepositoryUrl":"https://github.com/${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}"}
           EOF
-      - name: Install runner assessment tooling
+      - name: Run trusted suite (isolated container)
         shell: bash
-        run: pip install -q flit_core pytest 'beautifulsoup4>=4.12'
-      - name: Run trusted suite
-        working-directory: engine
         env:
-          PYTHONPATH: .
-          SKILLRIVET_STUDENT_ROOT: ${{ github.workspace }}/student
+          REPORT: ${{ runner.temp }}/report.json
+          SUB_ID: ${{ inputs.submission_id }}
+          PKG_VER: ${{ inputs.learning_package_version }}
+          STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
+          RUN_ID: ${{ github.run_id }}
+          AV: ${{ inputs.assessment_version }}
         run: |
-          python3 -m engine.cli \
-            --project-id PY-002 \
-            --package-version "${{ inputs.learning_package_version }}" \
-            --source-root "${GITHUB_WORKSPACE}/student" \
-            --provider github-actions \
-            --verification-type github-verified \
-            --submission-json /tmp/sub.json \
-            --output "${RUNNER_TEMP}/report.json"
-      - name: Annotate report metadata
+          set -euo pipefail
+          docker run --rm \
+            --cpus=2 \
+            --memory=4g \
+            --pids-limit=256 \
+            --security-opt=no-new-privileges \
+            --cap-drop=ALL \
+            -u 65534:65534 \
+            -v "${GITHUB_WORKSPACE}/engine:/engine:ro" \
+            -v "${GITHUB_WORKSPACE}/student-unpack:/student:ro" \
+            -v "${RUNNER_TEMP}:/out:rw" \
+            -w /engine \
+            -e PYTHONPATH=/engine \
+            -e SKILLRIVET_STUDENT_ROOT=/student \
+            python:3.12-slim-bookworm \
+            bash -lc 'pip install --user -q flit_core pytest "beautifulsoup4>=4.12" && python3 -m engine.cli \
+              --project-id PY-002 \
+              --package-version "'"${PKG_VER}"'" \
+              --source-root /student \
+              --provider github-actions \
+              --verification-type github-verified \
+              --submission-json /out/sub.json \
+              --output /out/report.json'
+      - name: Annotate trusted report metadata
         shell: bash
+        env:
+          REPORT: ${{ runner.temp }}/report.json
+          RUN_ID: ${{ github.run_id }}
+          STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
+          AV: ${{ inputs.assessment_version }}
+          SUB_ID: ${{ inputs.submission_id }}
+          SHA: ${{ needs.validate-inputs.outputs.sha }}
+          PKG_VER: ${{ inputs.learning_package_version }}
         run: |
           python3 - <<'PY'
           import json, os
@@ -126,17 +191,16 @@ jobs:
           data["workflowRunId"] = os.environ["RUN_ID"]
           data["studentRepository"] = os.environ["STUDENT_REPO"]
           data["assessmentVersion"] = os.environ["AV"]
+          data["submissionId"] = os.environ["SUB_ID"]
+          data["submittedCommitSha"] = os.environ["SHA"].lower()
+          data["projectId"] = "PY-002"
+          data["learningPackageVersion"] = os.environ.get("PKG_VER", data.get("learningPackageVersion", "1.0.0"))
           json.dump(data, open(p, "w", encoding="utf-8"), indent=2)
           PY
-        env:
-          REPORT: ${{ runner.temp }}/report.json
-          RUN_ID: ${{ github.run_id }}
-          STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
-          AV: ${{ inputs.assessment_version }}
       - uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
         if: always()
         with:
           name: assessment-report-${{ inputs.submission_id }}
           path: ${{ runner.temp }}/report.json
           retention-days: 14
-          if-no-files-found: ignore
+          if-no-files-found: error

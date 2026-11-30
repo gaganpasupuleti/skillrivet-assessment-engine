@@ -47,6 +47,38 @@ def test_reject_failed_overall():
     assert any("overallVerificationStatus" in e for e in errs)
 
 
+def test_reject_submission_mismatch():
+    bad = _base_report()
+    bad["submissionId"] = "other-sub"
+    errs = validate_remote_report(
+        bad,
+        submission_id="sub-1",
+        project_id="PY-002",
+        package_version="1.0.0",
+        submitted_commit_sha="a" * 40,
+        student_repo_full_name="skillrivet-fixtures/stockflow-good",
+        workflow_run_id="999",
+        expected_assessment_version="1.0.0",
+    )
+    assert any("submissionId" in e for e in errs)
+
+
+def test_reject_workflow_run_mismatch():
+    bad = _base_report()
+    bad["workflowRunId"] = "111"
+    errs = validate_remote_report(
+        bad,
+        submission_id="sub-1",
+        project_id="PY-002",
+        package_version="1.0.0",
+        submitted_commit_sha="a" * 40,
+        student_repo_full_name="skillrivet-fixtures/stockflow-good",
+        workflow_run_id="999",
+        expected_assessment_version="1.0.0",
+    )
+    assert any("workflowRunId" in e for e in errs)
+
+
 def test_reject_sha_mismatch():
     bad = _base_report()
     bad["submittedCommitSha"] = "b" * 40

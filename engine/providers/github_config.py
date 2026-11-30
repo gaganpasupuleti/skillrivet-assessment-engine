@@ -37,7 +37,7 @@ def github_provider_ready() -> dict:
     if not token:
         return {
             "ready": False,
-            "reason": "GitHub credentials missing — configure App (SKILLRIVET_GITHUB_APP_ID + installation) or server-only SKILLRIVET_GITHUB_APP_TOKEN.",
+            "reason": "GitHub App credentials missing — configure SKILLRIVET_GITHUB_APP_ID, installation id, and private key.",
             "mode": "unconfigured",
             "appConfigured": has_app,
         }

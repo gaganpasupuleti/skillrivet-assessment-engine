@@ -80,10 +80,10 @@ def dispatch_assessment(submission: dict) -> dict:
         "commit_sha": submission["commitSha"].lower(),
     }
 
-    before_runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo)
+    before_runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo, per_page=30)
     max_run_id = max((int(r.get("id") or 0) for r in before_runs), default=0)
     submission_id = submission["submissionId"]
-    dispatched_at = time.time()
+    expected_run_name = f"assess-{submission_id}"
     try:
         _inflight_dispatches += 1
         dispatch_workflow(
@@ -99,30 +99,28 @@ def dispatch_assessment(submission: dict) -> dict:
     finally:
         _inflight_dispatches = max(0, _inflight_dispatches - 1)
 
-    # GitHub creates the run asynchronously — correlate by new run id or artifact name.
     deadline = time.time() + 90
     run_id = None
-    artifact_prefix = f"assessment-report-{submission_id}"
+    artifact_exact = f"assessment-report-{submission_id}"
     while time.time() < deadline:
-        runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo, per_page=20)
+        runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo, per_page=30)
         for run in runs:
             rid = int(run.get("id") or 0)
             if rid <= max_run_id:
                 continue
-            name = run.get("name", "")
-            if submission["projectId"] not in name:
+            run_name = (run.get("name") or "").strip()
+            display = (run.get("display_title") or "").strip()
+            if run_name != expected_run_name and display != expected_run_name:
                 continue
             if run.get("status") == "completed":
                 try:
                     arts = list_run_artifacts(
                         token=token, engine_owner=eng_owner, engine_repo=eng_repo, run_id=rid
                     )
-                    if any(artifact_prefix in (a.get("name") or "") for a in arts):
-                        run_id = rid
-                        break
+                    if not any((a.get("name") or "") == artifact_exact for a in arts):
+                        continue
                 except RuntimeError:
-                    pass
-                continue
+                    continue
             run_id = rid
             break
         if run_id:
@@ -171,14 +169,9 @@ def _extract_report_from_artifact(artifact_bytes: bytes, submission_id: str) -> 
         for name in zf.namelist():
             if not name.endswith(".json"):
                 continue
-            if "report" not in name.lower():
-                continue
             data = json.loads(zf.read(name).decode("utf-8"))
             if data.get("submissionId") == submission_id:
                 return data
-        for name in zf.namelist():
-            if name.endswith("report.json"):
-                return json.loads(zf.read(name).decode("utf-8"))
     return None
 
 
@@ -194,7 +187,8 @@ def fetch_assessment_report(*, workflow_run_id: str, submission_id: str) -> dict
     if poll.get("status") != "completed":
         return {"ok": False, "pending": True, "poll": poll}
     artifacts = list_run_artifacts(token=token, engine_owner=eng_owner, engine_repo=eng_repo, run_id=int(workflow_run_id))
-    target = next((a for a in artifacts if f"assessment-report-{submission_id}" in a.get("name", "")), None)
+    exact = f"assessment-report-{submission_id}"
+    target = next((a for a in artifacts if (a.get("name") or "") == exact), None)
     if not target:
         return {"ok": False, "errors": ["Assessment artifact not found for submission"], "poll": poll}
     archive_url = target.get("archive_download_url")

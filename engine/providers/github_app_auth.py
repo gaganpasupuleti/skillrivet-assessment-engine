@@ -15,6 +15,16 @@ _CACHE: dict = {"token": "", "expires_at": 0}
 API = "https://api.github.com"
 
 
+def _cloud_production() -> bool:
+    return os.environ.get("SKILLRIVET_CLOUD_HOST", "").strip() == "1" or bool(
+        os.environ.get("RAILWAY_ENVIRONMENT", "").strip()
+    )
+
+
+def _allow_legacy_pat() -> bool:
+    return os.environ.get("SKILLRIVET_ALLOW_LEGACY_GITHUB_TOKEN", "").strip() == "1"
+
+
 def _read_private_key() -> str:
     import base64
 
@@ -85,8 +95,10 @@ def refresh_installation_token(force: bool = False) -> str:
     installation_id = os.environ.get("SKILLRIVET_GITHUB_APP_INSTALLATION_ID", "").strip()
     key = _read_private_key()
     if not (app_id and installation_id and key):
+        if _cloud_production() and not _allow_legacy_pat():
+            return ""
         static = os.environ.get("SKILLRIVET_GITHUB_APP_TOKEN", "").strip()
-        if static:
+        if static and (_allow_legacy_pat() or not _cloud_production()):
             _CACHE = {"token": static, "expires_at": now + 3600}
             return static
         return ""
