@@ -134,7 +134,9 @@ jobs:
           chmod -R a-w student-unpack || true
       - name: Prepare isolated output dir
         shell: bash
-        run: mkdir -p "${RUNNER_TEMP}/assess-out"
+        run: |
+          mkdir -p "${RUNNER_TEMP}/assess-out"
+          chmod 0777 "${RUNNER_TEMP}/assess-out"
       - name: Write submission record
         shell: bash
         run: |
