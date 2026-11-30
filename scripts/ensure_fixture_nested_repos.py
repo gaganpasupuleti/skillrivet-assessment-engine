@@ -33,6 +33,9 @@ def git_run(args: list[str], cwd: Path, extra_env: dict | None = None) -> tuple[
     env = {
         **os.environ,
         "GIT_TERMINAL_PROMPT": "0",
+        # Deterministic nested-repo SHAs on CI and developer machines (ignore global/system gitconfig).
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_SYSTEM": os.devnull,
         "GIT_CONFIG_COUNT": "1",
         "GIT_CONFIG_KEY_0": "core.hooksPath",
         "GIT_CONFIG_VALUE_0": os.devnull,
