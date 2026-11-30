@@ -160,10 +160,11 @@ jobs:
             -v "${GITHUB_WORKSPACE}/student-unpack:/student:ro" \
             -v "${RUNNER_TEMP}:/out:rw" \
             -w /engine \
+            -e HOME=/out \
             -e PYTHONPATH=/engine \
             -e SKILLRIVET_STUDENT_ROOT=/student \
             python:3.12-slim-bookworm \
-            bash -lc 'pip install --user -q flit_core pytest "beautifulsoup4>=4.12" && python3 -m engine.cli \
+            bash -lc 'export PATH="/out/.local/bin:$PATH" && pip install --user -q flit_core pytest "beautifulsoup4>=4.12" && python3 -m engine.cli \
               --project-id PY-002 \
               --package-version "'"${PKG_VER}"'" \
               --source-root /student \

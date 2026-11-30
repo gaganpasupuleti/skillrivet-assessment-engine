@@ -145,21 +145,26 @@ jobs:
             --memory=6g \
             --pids-limit=512 \
             --security-opt=no-new-privileges \
-            --cap-drop=ALL \
             -v "${GITHUB_WORKSPACE}/engine:/engine:ro" \
             -v "${GITHUB_WORKSPACE}/student-unpack:/student:ro" \
             -v "${RUNNER_TEMP}:/out:rw" \
             -w /engine \
-            -e PYTHONPATH=/engine \
-            eclipse-temurin:17-jammy \
-            bash -lc 'export DEBIAN_FRONTEND=noninteractive && apt-get update -qq && apt-get install -y --no-install-recommends python3 python3-pip >/dev/null && pip3 install -q flit_core pytest && python3 -m engine.cli \
-              --project-id JV-009 \
-              --package-version "'"${PKG_VER}"'" \
-              --source-root /student \
-              --provider github-actions \
-              --verification-type github-verified \
-              --submission-json /out/sub.json \
-              --output /out/report.json'
+            -e HOME=/out \
+            -e PYTHONPATH=/engine:/out/.local/lib/python3.12/site-packages \
+            python:3.12-bookworm \
+            bash -lc 'export DEBIAN_FRONTEND=noninteractive PATH="/out/.local/bin:$PATH" \
+              && apt-get update -qq \
+              && apt-get install -y --no-install-recommends openjdk-17-jdk-headless maven >/dev/null \
+              && pip install --user -q flit_core pytest \
+              && chown -R 65534:65534 /out \
+              && exec su -s /bin/bash nobody -c "python3 -m engine.cli \
+                --project-id JV-009 \
+                --package-version '"'"'"${PKG_VER}"'"'"' \
+                --source-root /student \
+                --provider github-actions \
+                --verification-type github-verified \
+                --submission-json /out/sub.json \
+                --output /out/report.json"'
       - name: Annotate trusted report metadata
         shell: bash
         env:
