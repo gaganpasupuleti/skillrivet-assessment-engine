@@ -2,7 +2,7 @@
 $ErrorActionPreference = "Stop"
 $Repo = "gaganpasupuleti/skillrivet-assessment-engine"
 $Owner = "gaganpasupuleti"
-$Av = "32b709b"
+$Av = "b97c785"
 $Lp = "1.0.0"
 
 $Cases = @(

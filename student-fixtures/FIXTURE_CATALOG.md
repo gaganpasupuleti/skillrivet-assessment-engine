@@ -1,20 +1,22 @@
-# Student fixture catalog (remote pilot)
-Python: `https://github.com/gaganpasupuleti/skillrivet-student-fixtures-python` · Java: `https://github.com/gaganpasupuleti/skillrivet-student-fixtures-java`
+# Student fixture catalog
 
-| fixtureKey | expected | remote SHA |
+**Remote pilot (GitHub App installed):** use mono-repos `gaganpasupuleti/skillrivet-student-fixtures-python` and `gaganpasupuleti/skillrivet-student-fixtures-java` with SHAs in `skillrivet-platform/web/src/lib/pilotFixtures.ts` and `sandbox/student-source-map.json`. URLs under `skillrivet-fixtures/*` in `manifest.json` are catalogue references; the App is **not** installed on that org — do not use them for pilot dispatch until installation is added.
+
+# Commits (skillrivet-fixtures catalogue)
+| fixtureKey | expected | SHA |
 | --- | --- | --- |
-| PY-002-good | pass | `b04c5d84c53f8abedf0318daf019f0b097651c99` |
-| PY-002-bad-inventory | fail | `b9f82f873b39c570855f281af97651cb68bc9baa` |
-| PY-002-bad-auth | fail | `78e2ad56e6e9a147ea88dfa446d390a587b3a225` |
-| PY-002-missing-file | fail | `69c79b037c54348e0c8fd6b90de1059ba3038fb6` |
-| PY-002-alt-valid | pass | `5c4ccf9f527e7ca3fb8b6d040083f47a1c928d76` |
-| PY-002-corrected-bad | fail | `21bc4ba325fb4cec8d28d87a90d40249224af194` |
-| PY-002-corrected-good | pass | `ab424e5d67903ce52934cae69fd8e98d32bba8de` |
-| JV-009-good | pass | `1d837d323498728113d5c7044a427ec1d9d02fd9` |
-| JV-009-bad-order | fail | `9823fa6fa1f7f93e90f0c20a1d84ab60cdc77010` |
-| JV-009-bad-rest | fail | `091cfa2f917055fdfd59dab509e5c62e84e5d585` |
-| JV-009-bad-auth | fail | `cd4b78cfbaf6fdf677ef0ff1d10119f3d7ff1d94` |
-| JV-009-compile-fail | fail | `c1efa832fca9a4cc24d16d85d7ed2d9ed837ca4e` |
-| JV-009-alt-valid | pass | `22f9e7e91f4f56308e44b649cb16acba819d31a8` |
-| JV-009-corrected-bad | fail | `5e2005146a8b49c240c6216cc1ffe1e6aeb730d3` |
-| JV-009-corrected-good | pass | `9ccecbfbc725b12a7369a06fa188ff50ebfe3ff4` |
+| PY-002-good | pass | `cb40b517e8758df6b88c69a75fca6d0a79a3386b` |
+| PY-002-bad-inventory | fail | `0f79a75fed0b79e3e49490abc671fa12a3b62d5d` |
+| PY-002-bad-auth | fail | `c0984d697310459a386ccf072d92cd4c81932a92` |
+| PY-002-missing-file | fail | `8d8a988c4f9eb4b522e7056ac5c811704d8ca52c` |
+| PY-002-alt-valid | pass | `1fc2404fac9d5403f74d227bf2f5476bb6086f1f` |
+| PY-002-corrected-bad | fail | `18c17c1c8c97a93756c5ab6969251751dc349965` |
+| PY-002-corrected-good | pass | `fe14c6716d01d7a2e0c1427e9f11b7ebd7391480` |
+| JV-009-good | pass | `1a936347cab769bed859c6733256907376ee2cef` |
+| JV-009-bad-order | fail | `f4f8231079fcd4ceb5483c938182b54553055759` |
+| JV-009-bad-rest | fail | `d93664468e6a71fcbf7569137abedc31e10ffc82` |
+| JV-009-bad-auth | fail | `908130efcde4b55eb5af0ad3d5647c4021303ce8` |
+| JV-009-compile-fail | fail | `672df29429225486233d32b610a9cb68923164e6` |
+| JV-009-alt-valid | pass | `7e4bb2231bc424d58cba267f98bdef9a5c77fd60` |
+| JV-009-corrected-bad | fail | `77ea22cdae765faac9364e7bf2540e597e5d2b48` |
+| JV-009-corrected-good | pass | `f0efc50074de5e5591da3fe5a1d362901b58ef1f` |
