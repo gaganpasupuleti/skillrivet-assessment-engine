@@ -25,6 +25,10 @@ on:
       commit_sha:
         required: true
         type: string
+      assessment_attempt_id:
+        description: SkillRivet assessment attempt UUID (dispatch idempotency metadata)
+        required: false
+        type: string
 
 permissions:
   contents: read

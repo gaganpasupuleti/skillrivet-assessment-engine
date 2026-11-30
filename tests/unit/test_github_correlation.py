@@ -4,7 +4,14 @@ from engine.providers import github as gh
 
 
 def _run(name: str, rid: int, status: str = "in_progress"):
-    return {"id": rid, "name": name, "display_title": name, "status": status}
+    return {
+        "id": rid,
+        "name": name,
+        "display_title": name,
+        "status": status,
+        "path": ".github/workflows/assess-python.yml",
+        "created_at": "2026-11-30T12:00:00Z",
+    }
 
 
 def test_correlates_by_exact_run_name():
@@ -34,6 +41,11 @@ def test_correlates_by_exact_run_name():
         mock.patch.object(gh, "list_workflow_runs", side_effect=fake_list),
         mock.patch.object(gh, "dispatch_workflow"),
         mock.patch.object(gh, "list_run_artifacts", return_value=[]),
+        mock.patch.object(
+            gh,
+            "get_workflow_run",
+            return_value={"id": 99, "html_url": "https://example/99", "path": ".github/workflows/assess-python.yml"},
+        ),
     ):
         out = gh.dispatch_assessment(submission)
     assert out["ok"] is True

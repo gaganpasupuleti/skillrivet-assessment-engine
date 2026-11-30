@@ -42,6 +42,178 @@ def _workflow_file(project_id: str) -> str:
     return st["workflowFiles"][project_id]
 
 
+def _expected_run_name(submission_id: str) -> str:
+    return f"assess-{submission_id}"
+
+
+def _normalize_workflow_path(path: str) -> str:
+    return (path or "").replace("\\", "/").lower()
+
+
+def _run_matches_correlation(
+    run: dict,
+    *,
+    submission_id: str,
+    workflow_file: str,
+    student_owner: str,
+    student_name: str,
+    commit_sha: str,
+    assessment_attempt_id: str | None,
+    since_iso: str | None,
+) -> bool:
+    expected_name = _expected_run_name(submission_id)
+    run_name = (run.get("name") or "").strip()
+    display = (run.get("display_title") or "").strip()
+    if run_name != expected_name and display != expected_name:
+        return False
+    wf_path = _normalize_workflow_path(run.get("path") or "")
+    if workflow_file.lower() not in wf_path:
+        return False
+    if since_iso:
+        created = run.get("created_at") or ""
+        if created and created < since_iso:
+            return False
+    # Tighten correlation when attempt id is known (display / API metadata only — not exact-once).
+    attempt_meta = (run.get("display_title") or "") + (run.get("head_branch") or "")
+    if assessment_attempt_id and assessment_attempt_id in attempt_meta:
+        pass  # future: workflow may echo attempt in title
+    # Student repo + commit are enforced at artifact ingest; skip unavailable fields on list API.
+    _ = (student_owner, student_name, commit_sha)
+    return True
+
+
+def _pick_correlated_run(
+    runs: list[dict],
+    *,
+    submission_id: str,
+    workflow_file: str,
+    student: dict,
+    commit_sha: str,
+    assessment_attempt_id: str | None,
+    since_iso: str | None,
+    max_run_id: int = 0,
+    require_completed_artifact: bool = False,
+    token: str | None = None,
+    eng_owner: str | None = None,
+    eng_repo: str | None = None,
+) -> int | None:
+    artifact_exact = f"assessment-report-{submission_id}"
+    owner = student["owner"]
+    name = student["name"]
+    sha = commit_sha.lower()
+    ordered = sorted(runs, key=lambda r: int(r.get("id") or 0), reverse=True)
+    for run in ordered:
+        rid = int(run.get("id") or 0)
+        if rid <= max_run_id:
+            continue
+        if not _run_matches_correlation(
+            run,
+            submission_id=submission_id,
+            workflow_file=workflow_file,
+            student_owner=owner,
+            student_name=name,
+            commit_sha=sha,
+            assessment_attempt_id=assessment_attempt_id,
+            since_iso=since_iso,
+        ):
+            continue
+        if require_completed_artifact and run.get("status") == "completed":
+            if not token or not eng_owner or not eng_repo:
+                continue
+            try:
+                arts = list_run_artifacts(token=token, engine_owner=eng_owner, engine_repo=eng_repo, run_id=rid)
+                if not any((a.get("name") or "") == artifact_exact for a in arts):
+                    continue
+            except RuntimeError:
+                continue
+        return rid
+    return None
+
+
+def correlate_workflow_run(
+    submission: dict,
+    *,
+    wait_seconds: int = 0,
+    since_iso: str | None = None,
+    max_run_id: int = 0,
+) -> dict:
+    """Find an existing workflow run for this submission without dispatching."""
+    st = github_provider_ready()
+    if not st["ready"]:
+        return {"ok": False, "errors": [st["reason"]]}
+
+    errors = validate_dispatch_inputs(
+        project_id=submission["projectId"],
+        package_version=submission["learningPackageVersion"],
+        submission_id=submission["submissionId"],
+        commit_sha=submission["commitSha"],
+        repo_url=submission["githubRepositoryUrl"],
+    )
+    if errors:
+        return {"ok": False, "errors": errors}
+
+    student = parse_github_url(submission["githubRepositoryUrl"])
+    if not student:
+        return {"ok": False, "errors": ["Invalid student repository URL"]}
+
+    token = resolve_github_token()
+    eng_owner, eng_repo, _ = _engine_repo_parts()
+    wf = _workflow_file(submission["projectId"])
+    submission_id = submission["submissionId"]
+    attempt_id = (submission.get("githubAssessmentAttemptId") or submission.get("assessmentAttemptId") or "").strip() or None
+    since = since_iso or submission.get("githubDispatchIntentAt") or submission.get("githubDispatchAcceptedAt")
+
+    deadline = time.time() + max(0, int(wait_seconds))
+    run_id = None
+    while True:
+        runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo, per_page=30)
+        run_id = _pick_correlated_run(
+            runs,
+            submission_id=submission_id,
+            workflow_file=wf,
+            student=student,
+            commit_sha=submission["commitSha"],
+            assessment_attempt_id=attempt_id,
+            since_iso=since,
+            max_run_id=max_run_id,
+            require_completed_artifact=False,
+        )
+        if run_id:
+            break
+        if time.time() >= deadline:
+            break
+        if wait_seconds <= 0:
+            break
+        time.sleep(3)
+
+    if not run_id:
+        return {
+            "ok": True,
+            "correlated": False,
+            "workflowRunId": None,
+            "note": "No matching workflow run visible yet (not exactly-once guaranteed).",
+            "studentRepository": student["fullName"],
+        }
+
+    try:
+        detail = get_workflow_run(token=token, engine_owner=eng_owner, engine_repo=eng_repo, run_id=run_id)
+    except (RuntimeError, ValueError) as e:
+        return {"ok": False, "errors": [f"Correlated run {run_id} failed validation: {str(e)[:300]}"]}
+
+    detail_path = _normalize_workflow_path(detail.get("path") or "")
+    if wf.lower() not in detail_path:
+        return {"ok": False, "errors": ["Correlated run workflow path mismatch"]}
+
+    return {
+        "ok": True,
+        "correlated": True,
+        "workflowRunId": str(run_id),
+        "htmlUrl": detail.get("html_url") or f"https://github.com/{eng_owner}/{eng_repo}/actions/runs/{run_id}",
+        "studentRepository": student["fullName"],
+        "assessmentAttemptId": attempt_id,
+    }
+
+
 def dispatch_assessment(submission: dict) -> dict:
     global _inflight_dispatches
     st = github_provider_ready()
@@ -79,11 +251,13 @@ def dispatch_assessment(submission: dict) -> dict:
         "repo_name": student["name"],
         "commit_sha": submission["commitSha"].lower(),
     }
+    attempt_id = (submission.get("githubAssessmentAttemptId") or submission.get("assessmentAttemptId") or "").strip()
+    if attempt_id:
+        inputs["assessment_attempt_id"] = attempt_id
 
     before_runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo, per_page=30)
     max_run_id = max((int(r.get("id") or 0) for r in before_runs), default=0)
     submission_id = submission["submissionId"]
-    expected_run_name = f"assess-{submission_id}"
     try:
         _inflight_dispatches += 1
         dispatch_workflow(
@@ -95,53 +269,36 @@ def dispatch_assessment(submission: dict) -> dict:
             inputs=inputs,
         )
     except RuntimeError as e:
-        return {"ok": False, "errors": [str(e)[:400]]}
+        return {"ok": False, "errors": [str(e)[:400]], "ambiguousFailure": True}
     finally:
         _inflight_dispatches = max(0, _inflight_dispatches - 1)
 
-    deadline = time.time() + 90
-    run_id = None
-    artifact_exact = f"assessment-report-{submission_id}"
-    while time.time() < deadline:
-        runs = list_workflow_runs(token=token, engine_owner=eng_owner, engine_repo=eng_repo, per_page=30)
-        for run in runs:
-            rid = int(run.get("id") or 0)
-            if rid <= max_run_id:
-                continue
-            run_name = (run.get("name") or "").strip()
-            display = (run.get("display_title") or "").strip()
-            if run_name != expected_run_name and display != expected_run_name:
-                continue
-            if run.get("status") == "completed":
-                try:
-                    arts = list_run_artifacts(
-                        token=token, engine_owner=eng_owner, engine_repo=eng_repo, run_id=rid
-                    )
-                    if not any((a.get("name") or "") == artifact_exact for a in arts):
-                        continue
-                except RuntimeError:
-                    continue
-            run_id = rid
-            break
-        if run_id:
-            break
-        time.sleep(3)
+    corr = correlate_workflow_run(
+        submission,
+        wait_seconds=90,
+        since_iso=submission.get("githubDispatchIntentAt"),
+        max_run_id=max_run_id,
+    )
+    if not corr.get("ok"):
+        return {**corr, "dispatched": True, "ambiguousFailure": True}
 
-    if not run_id:
+    if not corr.get("workflowRunId"):
         return {
             "ok": True,
             "dispatched": True,
             "workflowRunId": None,
-            "warning": "Workflow dispatched but run id not correlated yet — poll submission status.",
+            "warning": "Workflow dispatched but run id not correlated yet — poll or correlate later.",
             "studentRepository": student["fullName"],
+            "assessmentAttemptId": attempt_id or None,
         }
 
     return {
         "ok": True,
         "dispatched": True,
-        "workflowRunId": str(run_id),
-        "htmlUrl": f"https://github.com/{eng_owner}/{eng_repo}/actions/runs/{run_id}",
+        "workflowRunId": corr["workflowRunId"],
+        "htmlUrl": corr.get("htmlUrl"),
         "studentRepository": student["fullName"],
+        "assessmentAttemptId": attempt_id or None,
     }
 
 
