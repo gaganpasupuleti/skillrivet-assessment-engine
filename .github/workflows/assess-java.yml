@@ -137,19 +137,28 @@ jobs:
           cat > "${RUNNER_TEMP}/assess-out/sub.json" <<EOF
           {"submissionId":"${{ inputs.submission_id }}","projectId":"JV-009","learningPackageVersion":"${{ inputs.learning_package_version }}","commitSha":"${{ needs.validate-inputs.outputs.sha }}","githubRepositoryUrl":"https://github.com/${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}"}
           EOF
+      - name: Copy student tree for writable install checks
+        shell: bash
+        run: |
+          rm -rf "${RUNNER_TEMP}/student-work"
+          cp -a student-unpack "${RUNNER_TEMP}/student-work"
+          if [ -f "${RUNNER_TEMP}/student-work/app/mvnw" ]; then chmod +x "${RUNNER_TEMP}/student-work/app/mvnw"; fi
       - name: Run trusted suite (isolated container)
         shell: bash
+        env:
+          PKG_VER: ${{ inputs.learning_package_version }}
         run: |
           set -euo pipefail
           GHA_UID="$(id -u)"
           GHA_GID="$(id -g)"
+          set +e
           docker run --rm \
             --cpus=2 \
             --memory=6g \
             --pids-limit=512 \
             --security-opt=no-new-privileges \
             -v "${GITHUB_WORKSPACE}/engine:/engine:ro" \
-            -v "${GITHUB_WORKSPACE}/student-unpack:/student:ro" \
+            -v "${RUNNER_TEMP}/student-work:/student:rw" \
             -v "${RUNNER_TEMP}/assess-out:/out:rw" \
             -w /engine \
             -e SKILLRIVET_STUDENT_ROOT=/student \
@@ -159,15 +168,17 @@ jobs:
               && apt-get install -y --no-install-recommends openjdk-17-jdk-headless maven >/dev/null \
               && pip install -q -t /tmp/pydeps flit_core pytest \
               && exec setpriv --reuid=${GHA_UID} --regid=${GHA_GID} --clear-groups \
-                env PATH=/usr/local/bin:/usr/bin:/bin PYTHONPATH=/tmp/pydeps:/engine \
+                env HOME=/tmp PATH=/usr/local/bin:/usr/bin:/bin PYTHONPATH=/tmp/pydeps:/engine \
                 python3 -m engine.cli \
                 --project-id JV-009 \
-                --package-version '"'"'${{ inputs.learning_package_version }}'"'"' \
+                --package-version ${PKG_VER} \
                 --source-root /student \
                 --provider github-actions \
                 --verification-type github-verified \
                 --submission-json /out/sub.json \
                 --output /out/report.json"
+          set -e
+          test -s "${RUNNER_TEMP}/assess-out/report.json"
       - name: Annotate trusted report metadata
         shell: bash
         env:
