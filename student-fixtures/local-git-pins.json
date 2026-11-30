@@ -2,44 +2,44 @@
   {
     "fixtureKey": "JV-009-alt-valid",
     "commitMessage": "Alternate valid RetailFlow",
-    "commitSha": "448feb763a4792ca221d0542902a6b7d79530585",
-    "treeSha": "cf994d675ebb0e6e116051080465984e6ecc6fa9"
+    "commitSha": "bbbaf4601199073a296659f225e1ab3a80c6a8cb",
+    "treeSha": "612779a73c21c431ad28dc705f5fae076842d2b0"
   },
   {
     "fixtureKey": "JV-009-bad-auth",
     "commitMessage": "Disabled API authentication",
-    "commitSha": "791b03a8cc69510df3252a58c524bc77938ce6cc",
-    "treeSha": "718a17351a31c4e1e22ba972e750c7d88b7f3937"
+    "commitSha": "51a2419ce17d5ca754ba7c3338a221d82ea8fc60",
+    "treeSha": "d0f689f5cba35fd5cc13718d1cd65af97b6ab387"
   },
   {
     "fixtureKey": "JV-009-bad-order",
     "commitMessage": "Broken purchase order totals",
-    "commitSha": "9c1844c38aaf15d5d0375808e02298ec7000687f",
-    "treeSha": "4815198916e7984a2f015d5890ebe75ec9a035c3"
+    "commitSha": "f4740d861f09db810b6b7fd9582625d695021f79",
+    "treeSha": "2f66cc103320dfc4a1175cb5ea45275e2d243a9f"
   },
   {
     "fixtureKey": "JV-009-bad-rest",
     "commitMessage": "Broken REST surface",
-    "commitSha": "71c57fa3f05edcbbacae87e190408a2e0c3879fc",
-    "treeSha": "819407e51638da09bf803d3a926330c8a6fccfc0"
+    "commitSha": "a1893a4b6d778bf124617868ebc6f4f54d063677",
+    "treeSha": "9be593c0fcfe034c4d042384e7d9ac2abdacc438"
   },
   {
     "fixtureKey": "JV-009-compile-fail",
     "commitMessage": "Does not compile",
-    "commitSha": "73c59791ded8a851d9323ad456e986ab63daf770",
-    "treeSha": "614477e57f92345bced8247ac54d5abae73cb3f6"
+    "commitSha": "823bc3f28b83ae39486e4a896d6589526ad61e92",
+    "treeSha": "7115de8714c7fcb75e44163c6dcaf682237820ed"
   },
   {
     "fixtureKey": "JV-009-corrected",
     "commitMessage": "Fixture JV-009-corrected history",
-    "commitSha": "785e388b7607a401266408e4c8ad6bf761fc1dbf",
-    "treeSha": "718a17351a31c4e1e22ba972e750c7d88b7f3937"
+    "commitSha": "a6bc2a44a45552fa709cc6d5504ede408d1a22f3",
+    "treeSha": "53720a4aab503573ac1aa8fc8ae8671bcc3fabd8"
   },
   {
     "fixtureKey": "JV-009-good",
     "commitMessage": "Correct RetailFlow",
-    "commitSha": "3865bc9de9d558127877fb323c55e52a80f40665",
-    "treeSha": "718a17351a31c4e1e22ba972e750c7d88b7f3937"
+    "commitSha": "33f0a54f949ea9152a30837bfcfb4a90ee8fa398",
+    "treeSha": "53720a4aab503573ac1aa8fc8ae8671bcc3fabd8"
   },
   {
     "fixtureKey": "PY-002-alt-valid",
@@ -50,8 +50,8 @@
   {
     "fixtureKey": "PY-002-bad-auth",
     "commitMessage": "Broken login verifier",
-    "commitSha": "839e6fee2991369c6f0f74a9fec2b6ce0b6a1dfd",
-    "treeSha": "2a2146732ffb957900e0e6b971a9529c7d54705e"
+    "commitSha": "9f2b512503d8b352fb290a4080d1db3e00c72bfe",
+    "treeSha": "9642d5000eec3c16cd4572e10180cf01dac337e1"
   },
   {
     "fixtureKey": "PY-002-bad-inventory",

@@ -70,7 +70,7 @@ public class SecurityConfiguration {
                                         ITEM_MANAGE.getPermission(),
                                         PURCHASE_ORDER_CREATE.getPermission())
                                 .anyRequest()
-                                .authenticated()
+                                .permitAll()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
                 .authenticationProvider(authenticationProvider)

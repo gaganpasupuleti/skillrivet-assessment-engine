@@ -147,6 +147,20 @@ def verify_tree(key: str, expected_tree: str) -> list[str]:
     return []
 
 
+def verify_commit(key: str, expected_commit: str) -> list[str]:
+    if not expected_commit:
+        return [f"{key}: no commitSha in local-git-pins.json"]
+    repo = FIXTURES / key
+    if not (repo / ".git").is_dir():
+        return [f"{key}: nested .git missing"]
+    code, head, err = git_run(["rev-parse", "HEAD"], repo)
+    if code != 0:
+        return [f"{key}: {err or 'rev-parse HEAD failed'}"]
+    if head.lower() != expected_commit.lower():
+        return [f"{key}: commit {head} != pinned {expected_commit}"]
+    return []
+
+
 def sync_map_sha(fixture_key: str, sha: str) -> None:
     if not MAP_PATH.is_file():
         return
@@ -203,6 +217,7 @@ def ensure_all(verify_only: bool, refresh_pins: bool) -> int:
                 continue
             if not (FIXTURES / key / ".git").is_dir():
                 init_nested_repo(key, message)
+            errors.extend(verify_commit(key, pin.get("commitSha", "")))
             errors.extend(verify_tree(key, expected_tree))
             continue
         if refresh_pins:
@@ -224,6 +239,7 @@ def ensure_all(verify_only: bool, refresh_pins: bool) -> int:
         if not expected_tree:
             errors.append(f"{key}: no treeSha in local-git-pins.json")
             continue
+        errors.extend(verify_commit(key, pin.get("commitSha", "")))
         errors.extend(verify_tree(key, expected_tree))
 
     if refreshed:
