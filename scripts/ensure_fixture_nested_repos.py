@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -102,10 +103,20 @@ def init_nested_repo(key: str, message: str) -> str:
         raise RuntimeError(f"Missing vendored tree for {key} ({repo})")
     git_dir = repo / ".git"
     if git_dir.exists():
-        git_run(["rm", "-rf", str(git_dir)], ENGINE)
+        shutil.rmtree(git_dir, ignore_errors=True)
     code, _, err = git_run(["init", "-b", "main"], repo)
     if code != 0:
         raise RuntimeError(f"git init failed for {key}: {err}")
+    for cfg in (("core.filemode", "false"), ("core.autocrlf", "false")):
+        git_run(["config", cfg[0], cfg[1]], repo)
+    git_run(
+        ["config", "user.name", COMMIT_IDENTITY["GIT_AUTHOR_NAME"]],
+        repo,
+    )
+    git_run(
+        ["config", "user.email", COMMIT_IDENTITY["GIT_AUTHOR_EMAIL"]],
+        repo,
+    )
     code, _, err = git_run(["add", "-A"], repo)
     if code != 0:
         raise RuntimeError(f"git add failed for {key}: {err}")
