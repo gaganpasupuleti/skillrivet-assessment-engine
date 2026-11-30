@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - uses: actions/setup-python@0b93645e9fea73180ace84b0d51046be0c9b0927
+        with:
+          python-version: "3.12"
+
+      - name: Install test deps
+        run: pip install pytest PyJWT cryptography beautifulsoup4 flit_core
+
+      - name: Secret scan
+        run: python scripts/preflight_secret_scan.py
+
+      - name: Pytest unit + security
+        run: PYTHONPATH=. python -m pytest tests/unit tests/security -q
