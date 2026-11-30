@@ -1,0 +1,50 @@
+# Controlled isolation probe — student container must not see App/Railway secrets.
+name: SkillRivet verify student env (fixture)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acquire-student-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: student-staging
+      - run: tar -czf student-source.tar.gz -C student-staging .
+      - uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
+        with:
+          name: student-source-probe
+          path: student-source.tar.gz
+          retention-days: 1
+
+  trusted-assess:
+    needs: acquire-student-source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: engine
+      - uses: actions/download-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
+        with:
+          name: student-source-probe
+      - run: mkdir -p student-unpack && tar -xzf student-source.tar.gz -C student-unpack
+      - name: Runtime env probe (isolated container)
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            --cpus=1 --memory=512m --pids-limit=64 \
+            --security-opt=no-new-privileges --cap-drop=ALL \
+            -v "${GITHUB_WORKSPACE}/student-unpack:/student:ro" \
+            python:3.12-slim-bookworm \
+            bash -lc 'python3 - <<PY
+          import os
+          bad = [k for k in os.environ if "GITHUB" in k.upper() or "SKILLRIVET" in k.upper() or "DATABASE" in k.upper() or "RAILWAY" in k.upper() or "POSTGRES" in k.upper() or "PRIVATE" in k.upper()]
+          assert not bad, f"forbidden env keys in student container: {bad}"
+          # Harmless marker — not a real secret
+          assert os.environ.get("SKILLRIVET_STUDENT_PROBE") is None
+          print("student-env-ok")
+          PY'
