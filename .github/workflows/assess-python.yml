@@ -146,6 +146,7 @@ jobs:
         run: |
           rm -rf "${RUNNER_TEMP}/student-work"
           cp -a student-unpack "${RUNNER_TEMP}/student-work"
+          chmod -R u+rwX "${RUNNER_TEMP}/student-work"
       - name: Run trusted suite (isolated container)
         shell: bash
         env:
