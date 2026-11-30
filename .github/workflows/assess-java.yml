@@ -130,9 +130,7 @@ jobs:
           if [ -f "student-unpack/app/mvnw" ]; then chmod +x student-unpack/app/mvnw; fi
       - name: Prepare isolated output dir
         shell: bash
-        run: |
-          mkdir -p "${RUNNER_TEMP}/assess-out"
-          chmod 0777 "${RUNNER_TEMP}/assess-out"
+        run: mkdir -p "${RUNNER_TEMP}/assess-out"
       - name: Write submission record
         shell: bash
         run: |
@@ -143,6 +141,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          GHA_UID="$(id -u)"
+          GHA_GID="$(id -g)"
           docker run --rm \
             --cpus=2 \
             --memory=6g \
@@ -152,22 +152,22 @@ jobs:
             -v "${GITHUB_WORKSPACE}/student-unpack:/student:ro" \
             -v "${RUNNER_TEMP}/assess-out:/out:rw" \
             -w /engine \
-            -e HOME=/out \
-            -e PYTHONPATH=/engine:/out/.local/lib/python3.12/site-packages \
+            -e SKILLRIVET_STUDENT_ROOT=/student \
             python:3.12-bookworm \
-            bash -lc 'export DEBIAN_FRONTEND=noninteractive PATH="/out/.local/bin:$PATH" \
+            bash -lc "export DEBIAN_FRONTEND=noninteractive \
               && apt-get update -qq \
               && apt-get install -y --no-install-recommends openjdk-17-jdk-headless maven >/dev/null \
-              && pip install --user -q flit_core pytest \
-              && chown -R 65534:65534 /out \
-              && exec su -s /bin/bash nobody -c "HOME=/out PATH=/out/.local/bin:\$PATH PYTHONPATH=/engine:/out/.local/lib/python3.12/site-packages python3 -m engine.cli \
+              && pip install -q -t /tmp/pydeps flit_core pytest \
+              && exec setpriv --reuid=${GHA_UID} --regid=${GHA_GID} --clear-groups \
+                env PATH=/usr/local/bin:/usr/bin:/bin PYTHONPATH=/tmp/pydeps:/engine \
+                python3 -m engine.cli \
                 --project-id JV-009 \
                 --package-version '"'"'${{ inputs.learning_package_version }}'"'"' \
                 --source-root /student \
                 --provider github-actions \
                 --verification-type github-verified \
                 --submission-json /out/sub.json \
-                --output /out/report.json"'
+                --output /out/report.json"
       - name: Annotate trusted report metadata
         shell: bash
         env:

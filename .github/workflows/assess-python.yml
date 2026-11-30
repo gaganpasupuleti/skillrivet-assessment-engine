@@ -134,9 +134,7 @@ jobs:
           chmod -R a-w student-unpack || true
       - name: Prepare isolated output dir
         shell: bash
-        run: |
-          mkdir -p "${RUNNER_TEMP}/assess-out"
-          chmod 0777 "${RUNNER_TEMP}/assess-out"
+        run: mkdir -p "${RUNNER_TEMP}/assess-out"
       - name: Write submission record
         shell: bash
         run: |
@@ -154,28 +152,29 @@ jobs:
           AV: ${{ inputs.assessment_version }}
         run: |
           set -euo pipefail
+          GHA_UID="$(id -u)"
+          GHA_GID="$(id -g)"
           docker run --rm \
             --cpus=2 \
             --memory=4g \
             --pids-limit=256 \
             --security-opt=no-new-privileges \
             --cap-drop=ALL \
+            -u "${GHA_UID}:${GHA_GID}" \
             -v "${GITHUB_WORKSPACE}/engine:/engine:ro" \
             -v "${GITHUB_WORKSPACE}/student-unpack:/student:ro" \
             -v "${RUNNER_TEMP}/assess-out:/out:rw" \
             -w /engine \
-            -e HOME=/out \
-            -e PYTHONPATH=/engine \
             -e SKILLRIVET_STUDENT_ROOT=/student \
             python:3.12-slim-bookworm \
-            bash -lc 'export HOME=/out PATH="/out/.local/bin:$PATH" && pip install --user -q flit_core pytest "beautifulsoup4>=4.12" && chown -R 65534:65534 /out && exec su -s /bin/bash nobody -c "HOME=/out PATH=/out/.local/bin:\$PATH PYTHONPATH=/engine python3 -m engine.cli \
+            bash -lc 'pip install -q -t /tmp/pydeps flit_core pytest "beautifulsoup4>=4.12" && PYTHONPATH=/tmp/pydeps:/engine python3 -m engine.cli \
               --project-id PY-002 \
               --package-version '"'"'${{ inputs.learning_package_version }}'"'"' \
               --source-root /student \
               --provider github-actions \
               --verification-type github-verified \
               --submission-json /out/sub.json \
-              --output /out/report.json"'
+              --output /out/report.json'
       - name: Annotate trusted report metadata
         shell: bash
         env:
