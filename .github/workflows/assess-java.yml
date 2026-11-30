@@ -128,16 +128,17 @@ jobs:
           mkdir -p student-unpack
           tar -xzf student-source.tar.gz -C student-unpack
           if [ -f "student-unpack/app/mvnw" ]; then chmod +x student-unpack/app/mvnw; fi
+      - name: Prepare isolated output dir
+        shell: bash
+        run: mkdir -p "${RUNNER_TEMP}/assess-out"
       - name: Write submission record
         shell: bash
         run: |
-          cat > "${RUNNER_TEMP}/sub.json" <<EOF
+          cat > "${RUNNER_TEMP}/assess-out/sub.json" <<EOF
           {"submissionId":"${{ inputs.submission_id }}","projectId":"JV-009","learningPackageVersion":"${{ inputs.learning_package_version }}","commitSha":"${{ needs.validate-inputs.outputs.sha }}","githubRepositoryUrl":"https://github.com/${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}"}
           EOF
       - name: Run trusted suite (isolated container)
         shell: bash
-        env:
-          PKG_VER: ${{ inputs.learning_package_version }}
         run: |
           set -euo pipefail
           docker run --rm \
@@ -147,7 +148,7 @@ jobs:
             --security-opt=no-new-privileges \
             -v "${GITHUB_WORKSPACE}/engine:/engine:ro" \
             -v "${GITHUB_WORKSPACE}/student-unpack:/student:ro" \
-            -v "${RUNNER_TEMP}:/out:rw" \
+            -v "${RUNNER_TEMP}/assess-out:/out:rw" \
             -w /engine \
             -e HOME=/out \
             -e PYTHONPATH=/engine:/out/.local/lib/python3.12/site-packages \
@@ -157,9 +158,9 @@ jobs:
               && apt-get install -y --no-install-recommends openjdk-17-jdk-headless maven >/dev/null \
               && pip install --user -q flit_core pytest \
               && chown -R 65534:65534 /out \
-              && exec su -s /bin/bash nobody -c "python3 -m engine.cli \
+              && exec su -s /bin/bash nobody -c "HOME=/out PATH=/out/.local/bin:\$PATH PYTHONPATH=/engine:/out/.local/lib/python3.12/site-packages python3 -m engine.cli \
                 --project-id JV-009 \
-                --package-version '"'"'"${PKG_VER}"'"'"' \
+                --package-version '"'"'${{ inputs.learning_package_version }}'"'"' \
                 --source-root /student \
                 --provider github-actions \
                 --verification-type github-verified \
@@ -168,7 +169,7 @@ jobs:
       - name: Annotate trusted report metadata
         shell: bash
         env:
-          REPORT: ${{ runner.temp }}/report.json
+          REPORT: ${{ runner.temp }}/assess-out/report.json
           RUN_ID: ${{ github.run_id }}
           STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           AV: ${{ inputs.assessment_version }}
@@ -195,6 +196,6 @@ jobs:
         if: always()
         with:
           name: assessment-report-${{ inputs.submission_id }}
-          path: ${{ runner.temp }}/report.json
+          path: ${{ runner.temp }}/assess-out/report.json
           retention-days: 14
           if-no-files-found: error

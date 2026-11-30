@@ -132,16 +132,19 @@ jobs:
           mkdir -p student-unpack
           tar -xzf student-source.tar.gz -C student-unpack
           chmod -R a-w student-unpack || true
+      - name: Prepare isolated output dir
+        shell: bash
+        run: mkdir -p "${RUNNER_TEMP}/assess-out"
       - name: Write submission record
         shell: bash
         run: |
-          cat > "${RUNNER_TEMP}/sub.json" <<EOF
+          cat > "${RUNNER_TEMP}/assess-out/sub.json" <<EOF
           {"submissionId":"${{ inputs.submission_id }}","projectId":"PY-002","learningPackageVersion":"${{ inputs.learning_package_version }}","commitSha":"${{ needs.validate-inputs.outputs.sha }}","githubRepositoryUrl":"https://github.com/${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}"}
           EOF
       - name: Run trusted suite (isolated container)
         shell: bash
         env:
-          REPORT: ${{ runner.temp }}/report.json
+          REPORT: ${{ runner.temp }}/assess-out/report.json
           SUB_ID: ${{ inputs.submission_id }}
           PKG_VER: ${{ inputs.learning_package_version }}
           STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
@@ -155,27 +158,26 @@ jobs:
             --pids-limit=256 \
             --security-opt=no-new-privileges \
             --cap-drop=ALL \
-            -u 65534:65534 \
             -v "${GITHUB_WORKSPACE}/engine:/engine:ro" \
             -v "${GITHUB_WORKSPACE}/student-unpack:/student:ro" \
-            -v "${RUNNER_TEMP}:/out:rw" \
+            -v "${RUNNER_TEMP}/assess-out:/out:rw" \
             -w /engine \
             -e HOME=/out \
             -e PYTHONPATH=/engine \
             -e SKILLRIVET_STUDENT_ROOT=/student \
             python:3.12-slim-bookworm \
-            bash -lc 'export PATH="/out/.local/bin:$PATH" && pip install --user -q flit_core pytest "beautifulsoup4>=4.12" && python3 -m engine.cli \
+            bash -lc 'export HOME=/out PATH="/out/.local/bin:$PATH" && pip install --user -q flit_core pytest "beautifulsoup4>=4.12" && chown -R 65534:65534 /out && exec su -s /bin/bash nobody -c "HOME=/out PATH=/out/.local/bin:\$PATH PYTHONPATH=/engine python3 -m engine.cli \
               --project-id PY-002 \
-              --package-version "'"${PKG_VER}"'" \
+              --package-version '"'"'${{ inputs.learning_package_version }}'"'"' \
               --source-root /student \
               --provider github-actions \
               --verification-type github-verified \
               --submission-json /out/sub.json \
-              --output /out/report.json'
+              --output /out/report.json"'
       - name: Annotate trusted report metadata
         shell: bash
         env:
-          REPORT: ${{ runner.temp }}/report.json
+          REPORT: ${{ runner.temp }}/assess-out/report.json
           RUN_ID: ${{ github.run_id }}
           STUDENT_REPO: ${{ needs.validate-inputs.outputs.owner }}/${{ needs.validate-inputs.outputs.name }}
           AV: ${{ inputs.assessment_version }}
@@ -202,6 +204,6 @@ jobs:
         if: always()
         with:
           name: assessment-report-${{ inputs.submission_id }}
-          path: ${{ runner.temp }}/report.json
+          path: ${{ runner.temp }}/assess-out/report.json
           retention-days: 14
           if-no-files-found: error
