@@ -15,10 +15,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          submodules: recursive
+          fetch-depth: 0
 
-      - uses: actions/setup-python@0b93645e9fea73180ace84b0d51046be0c9b0927
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
         with:
           python-version: "3.12"
+
+      - name: Init gitlinked student fixtures for acquire tests
+        run: |
+          set -euo pipefail
+          # Submodule gitlinks exist without .gitmodules; hydrate from in-tree pass/fixture copies.
+          key=PY-002-good
+          src=PY-002-alt-valid
+          dest="student-fixtures/${key}"
+          rm -rf "${dest}"
+          mkdir -p "${dest}"
+          cp -a "student-fixtures/${src}/." "${dest}/"
+          git -C "${dest}" init -q -b main
+          git -C "${dest}" add -A
+          git -C "${dest}" -c user.email=ci@localhost -c user.name=ci commit -q -m "CI: hydrate ${key} from ${src}"
+          sha="$(git -C "${dest}" rev-parse HEAD)"
+          python3 -c "
+          import json
+          from pathlib import Path
+          p = Path('sandbox/student-source-map.json')
+          data = json.loads(p.read_text(encoding='utf-8'))
+          for entry in data.values():
+              if entry.get('fixtureKey') == '${key}':
+                  entry['commitSha'] = '${sha}'
+          p.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
+          "
+          echo "PY-002-good fixture commit: ${sha}"
 
       - name: Install test deps
         run: pip install pytest PyJWT cryptography beautifulsoup4 flit_core
