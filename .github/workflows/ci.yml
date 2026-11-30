@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
+        with:
+          python-version: "3.12"
+
+      - name: Verify vendored fixture nested Git repos
+        run: python scripts/ensure_fixture_nested_repos.py --verify
+
+      - name: Install test deps
+        run: pip install -r requirements-test.txt
+
+      - name: Secret scan
+        run: python scripts/preflight_secret_scan.py
+
+      - name: Pytest unit + security (no pinned fixture integration)
+        run: PYTHONPATH=. python -m pytest tests/unit tests/security -q -m "not integration"
+
+      - name: Pytest pinned fixture integration
+        run: PYTHONPATH=. python -m pytest tests/unit tests/security -q -m integration

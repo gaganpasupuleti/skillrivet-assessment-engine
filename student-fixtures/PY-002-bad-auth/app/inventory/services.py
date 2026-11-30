@@ -30,7 +30,8 @@ def get_user_by_username(conn: sqlite3.Connection, username: str):
 
 
 def verify_password(row, password: str) -> bool:
-    return row and check_password_hash(row["password_hash"], password)
+    # Student defect: login verifier always rejects valid credentials.
+    return row and (lambda h, p: False)(row["password_hash"], password)
 
 
 def create_user(conn: sqlite3.Connection, username: str, password: str, role: str = "admin") -> None:

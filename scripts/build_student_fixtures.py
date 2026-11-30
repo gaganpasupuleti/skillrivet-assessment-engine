@@ -69,10 +69,13 @@ def copy_tree(src: Path, dest: Path) -> None:
 
 
 def purge_sensitive_files(root: Path) -> None:
-    for name in ("http-client.private.env.json", ".env"):
+    for name in ("http-client.private.env.json", ".env", "http-requests-log.http"):
         for p in root.rglob(name):
             if p.is_file():
                 p.unlink(missing_ok=True)
+    for idea in root.rglob(".idea"):
+        if idea.is_dir():
+            shutil.rmtree(idea, ignore_errors=True)
 
 
 def copy_jv_dist(dest: Path) -> None:
@@ -140,8 +143,13 @@ def build_py_fixtures(entries: list[dict]) -> None:
 
     bad_auth = FIXTURES / "PY-002-bad-auth"
     copy_tree(PY_DIST, bad_auth)
-    auth = bad_auth / "app/inventory/auth.py"
-    auth.write_text(auth.read_text(encoding="utf-8").replace("check_password_hash", "lambda h, p: False"), encoding="utf-8")
+    svc_auth = bad_auth / "app/inventory/services.py"
+    text = svc_auth.read_text(encoding="utf-8")
+    text = text.replace(
+        "return row and check_password_hash(row[\"password_hash\"], password)",
+        'return row and (lambda h, p: False)(row["password_hash"], password)',
+    )
+    svc_auth.write_text(text, encoding="utf-8")
     entries.append(entry("PY-002-bad-auth", "PY-002", "https://github.com/skillrivet-fixtures/stockflow-bad-auth", "skillrivet-assessment-engine/student-fixtures/PY-002-bad-auth", init_repo(bad_auth, "Broken login verifier"), "defect-auth"))
 
     missing = FIXTURES / "PY-002-missing-file"
